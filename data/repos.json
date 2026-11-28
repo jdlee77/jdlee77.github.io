@@ -1,5 +1,6 @@
 {
   "owner": "jdlee77",
+  "site": {},
   "units": [
     {
       "name": "pacesnap",
@@ -218,5 +219,57 @@
       "pinned": false
     }
   ],
-  "manual": []
+  "manual": [],
+  "highlights": [
+    {
+      "name": "TAK",
+      "slug": "tak",
+      "description": "",
+      "repos": [
+        {
+          "owner": "joshuafuller",
+          "name": "ATAK-Maps",
+          "url": "https://github.com/joshuafuller/ATAK-Maps",
+          "description": "Map sources for ATAK: satellite, topo, street, nautical, aeronautical and overlay maps, each tested the way ATAK loads tiles.",
+          "language": "Python",
+          "stars": 1374,
+          "pushed_at": "2026-11-28T09:15:06Z"
+        },
+        {
+          "owner": "paulmandal",
+          "name": "atak-forwarder",
+          "url": "https://github.com/paulmandal/atak-forwarder",
+          "description": "Forwards packets to/from ATAK over an off-grid communication layer",
+          "language": "Java",
+          "stars": 467,
+          "pushed_at": "2024-01-28T12:57:10Z"
+        }
+      ]
+    },
+    {
+      "name": "All things AI",
+      "slug": "all-things-ai",
+      "description": "",
+      "repos": [
+        {
+          "owner": "tdl338",
+          "name": "chatdeck",
+          "url": "https://github.com/tdl338/chatdeck",
+          "description": "A chat-first Herdr layout for Claude Code, with teams of agents",
+          "language": "JavaScript",
+          "stars": 1,
+          "pushed_at": "2026-11-28T02:33:24Z"
+        },
+        {
+          "owner": "mattpocock",
+          "name": "skills",
+          "url": "https://github.com/mattpocock/skills",
+          "description": "Skills for Real Engineers. Straight from my .agents directory.",
+          "language": "Shell",
+          "stars": 334677,
+          "pushed_at": "2026-11-27T17:07:54Z"
+        }
+      ]
+    }
+  ]
 }
