@@ -65,7 +65,9 @@ Changes appear after the data is regenerated. Once merged to `main`, open the **
 
 ## Refreshing data
 
-The **Update repo data** workflow runs nightly. It fetches your repos, merges `projects.yml`, commits `data/repos.json` if it changed, and asks GitHub Pages to publish it. It uses the built-in `GITHUB_TOKEN`, so there is nothing to configure. GitHub turns scheduled workflows off after 60 days without activity in a public repo; turn it back on from the Actions tab.
+The **Update repo data** workflow runs nightly. It fetches your repos, merges `projects.yml`, commits `data/repos.json` if it changed, and asks GitHub Pages to publish it. It uses the built-in `GITHUB_TOKEN`, so there is nothing to configure.
+
+GitHub disables scheduled workflows in a public repo after 60 days without repository activity. To re-enable it, open the **Actions** tab, choose **Update repo data**, click **Enable workflow**, then **Run workflow** to refresh the data right away.
 
 To regenerate the file on your computer (Node 22 or newer):
 
@@ -82,7 +84,7 @@ node scripts/serve.mjs          # http://127.0.0.1:8000/ and /lifeline/
 node --test "scripts/*.test.mjs"
 ```
 
-Use this preview server for the dashboard: it opens `index.htm` for `/lifeline/` as GitHub Pages does, which some other static servers do not. Opening `index.html` straight from disk will not load the data.
+The preview server needs nothing installed. Opening `index.html` straight from disk will not load the data.
 
 ## Publishing
 
