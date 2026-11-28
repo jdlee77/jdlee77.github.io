@@ -1,0 +1,28 @@
+# Temporary: can the built-in token read public star Lists? Delete with this branch.
+name: Probe star lists
+
+on:
+  push:
+    branches: [probe/star-lists]
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Query Lists and save the answer
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node probe.mjs
+
+      - name: Commit the answer to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add probe-result.json
+          git commit -m "chore: probe result"
+          git push
