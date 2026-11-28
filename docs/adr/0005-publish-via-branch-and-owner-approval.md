@@ -1,5 +1,7 @@
 # Publish through a branch and owner approval
 
+Amended by [0009](0009-content-edits-publish-directly.md) for the owner's content edits.
+
 ## Context
 GitHub Pages publishes this repo from `main`, so anything pushed there is immediately live.
 

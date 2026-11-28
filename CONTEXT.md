@@ -1,11 +1,11 @@
 # Portfolio Landing Page
 
-Jon Lee's showcase of the things built and published on GitHub as `jdlee77`, ordered so the most active work is seen first.
+Jon Lee's showcase of the things built and published on GitHub as `jdlee77`, ordered so the most active work is seen first, followed by other people's projects the owner recommends.
 
 ## Language
 
 **Unit** (or **Card**):
-The portfolio's presentation of one project, usually one repo. "Unit" is the ops-console name; "Card" is the same thing.
+The portfolio's presentation of one of the owner's projects, usually one repo. "Unit" is the ops-console name; "Card" is the same thing. A Highlight is also drawn as a card but is not a Unit.
 _Avoid_: Tile, entry, panel
 
 **Activity**:
@@ -35,6 +35,22 @@ _Avoid_: Featured card, pinned card
 **Status light**:
 A Unit's indicator of how recently its repo was pushed: green within 30 days, yellow within 12 months, gray if older. It reflects recency only, not Activity.
 _Avoid_: Health, build status
+
+**Field Kit**:
+The section of the portfolio that holds the Highlights, shown after the owner's own Units.
+_Avoid_: Favorites, bookmarks, recommendations page
+
+**List**:
+A public GitHub star list of the owner's. Filing a repo in a List is what makes it a Highlight; the List's name and description head its group.
+_Avoid_: Category, tag, collection
+
+**Highlight**:
+Someone else's repo that the owner recommends by filing it in a List. It has a Status light but no Activity, Activity rank or Radar blip.
+_Avoid_: Starred project (not every star is shown), Unit
+
+**Note**:
+The owner's written reason for recommending a Highlight. A Highlight with a Note is shown ahead of those without.
+_Avoid_: Review, comment, Override
 
 **Radar blip**:
 The mark for one repo on the radar; the higher its Activity, the closer it sits to the center. Selecting it leads to that repo's Unit.
