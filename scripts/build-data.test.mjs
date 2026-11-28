@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { test } from 'node:test';
-import { buildData, homepageLink, ownerLink, selectRepos, unmatchedNames } from './build-data.mjs';
+import { buildData, configWarnings, homepageLink, ownerLink, selectRepos } from './build-data.mjs';
 import { parseProjectsYaml } from './projects-yml.mjs';
 
 const repo = (name, commits_12mo, pushed_at = '2026-01-01T00:00:00Z', extra = {}) => ({
@@ -78,11 +78,37 @@ test('rejects unsafe links', () => {
   assert.equal(homepageLink(null), '');
 });
 
-test('reports names that match no repo', () => {
-  assert.deepEqual(
-    unmatchedNames([repo('a', 0)], config({ hide: ['A', 'ghost'], pin: ['ghost'] })),
-    ['ghost'],
-  );
+test('warns about names that will have no effect', () => {
+  const repos = [
+    repo('a', 0),
+    repo('gone', 0),
+    repo('forked', 0, undefined, { fork: true }),
+    repo('jdlee77.github.io', 0),
+  ];
+  const warnings = configWarnings(repos, config({
+    hide: ['Gone', 'ghost'],
+    pin: ['A', 'gone', 'forked'],
+    overrides: { a: {}, 'JDLee77.github.io': {}, typo: {} },
+  }), 'jdlee77');
+  assert.equal(warnings.length, 5);
+  assert.match(warnings[0], /"hide" names "ghost".*not one of/);
+  assert.match(warnings[1], /"pin" names "gone".*hidden/);
+  assert.match(warnings[2], /"pin" names "forked".*fork/);
+  assert.match(warnings[3], /"overrides" names "JDLee77.github.io".*own repo/);
+  assert.match(warnings[4], /"overrides" names "typo".*not one of/);
+});
+
+test('a missing push date does not break the order', () => {
+  const data = build([repo('undated', 1, null), repo('dated', 1, '2026-01-01T00:00:00Z')]);
+  assert.deepEqual(names(data), ['dated', 'undated']);
+});
+
+test('the Lifeline manifest lists files that exist', async () => {
+  const folder = new URL('../lifeline/', import.meta.url);
+  const manifest = await readFile(new URL('breeze-manifest.xml', folder), 'utf8');
+  const paths = [...manifest.matchAll(/href(?:-html5)?="([^"]+)"/g)].map((match) => match[1]);
+  assert.ok(paths.includes('index.html'));
+  for (const path of paths) await stat(new URL(path, folder));
 });
 
 test('reads the committed projects.yml', async () => {

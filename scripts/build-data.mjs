@@ -9,12 +9,14 @@ export function selectRepos(repos, config, owner) {
   return repos.filter((repo) => !repo.private && !repo.fork && !excluded.has(lower(repo.name)));
 }
 
+const time = (iso) => Date.parse(iso) || 0; // a missing date sorts as oldest
+
 /** Activity rank: pin order, then 12-month commits, then most recent push. */
 export function compareActivityRank(a, b) {
   return (
     (a.pin ?? Infinity) - (b.pin ?? Infinity) || // Infinity - Infinity is NaN, which falls through
     b.commits_12mo - a.commits_12mo ||
-    Date.parse(b.pushed_at) - Date.parse(a.pushed_at) ||
+    time(b.pushed_at) - time(a.pushed_at) ||
     a.name.localeCompare(b.name, 'en')
   );
 }
@@ -94,9 +96,34 @@ export function buildData({ repos, config, owner }) {
   return { owner, units, manual };
 }
 
-/** Names in projects.yml that match no fetched repo, most likely typos. */
-export function unmatchedNames(repos, config) {
-  const known = new Set(repos.map((repo) => lower(repo.name)));
-  const named = [...config.hide, ...config.pin, ...Object.keys(config.overrides)];
-  return [...new Set(named.filter((name) => !known.has(lower(name))))];
+/**
+ * Lines in projects.yml that will have no effect: a name that matches no repo, or
+ * a pin or override for a repo that gets no Unit.
+ */
+export function configWarnings(repos, config, owner) {
+  const byName = new Map(repos.map((repo) => [lower(repo.name), repo]));
+  const hidden = new Set(config.hide.map(lower));
+
+  const whyExcluded = (repo) => {
+    if (lower(repo.name) === lower(`${owner}.github.io`)) return 'is this site\'s own repo (use "manual" instead)';
+    if (repo.private) return 'is private';
+    if (repo.fork) return 'is a fork';
+    if (hidden.has(lower(repo.name))) return 'is hidden (hiding wins)';
+    return null;
+  };
+
+  const warnings = new Set();
+  const check = (section, names) => {
+    for (const name of names) {
+      const repo = byName.get(lower(name));
+      const reason = !repo
+        ? `is not one of ${owner}'s public repos`
+        : section !== 'hide' && whyExcluded(repo);
+      if (reason) warnings.add(`"${section}" names "${name}", which ${reason}.`);
+    }
+  };
+  check('hide', config.hide);
+  check('pin', config.pin);
+  check('overrides', Object.keys(config.overrides));
+  return [...warnings];
 }

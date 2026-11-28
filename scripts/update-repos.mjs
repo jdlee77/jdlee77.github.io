@@ -8,7 +8,7 @@
 // Any failed request aborts the run and leaves data/repos.json untouched.
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { buildData, selectRepos, unmatchedNames } from './build-data.mjs';
+import { buildData, configWarnings, selectRepos } from './build-data.mjs';
 import { parseProjectsYaml } from './projects-yml.mjs';
 
 const OWNER = 'jdlee77';
@@ -67,8 +67,8 @@ const allRepos = await listRepos();
 const selected = selectRepos(allRepos, config, OWNER);
 if (selected.length === 0) throw new Error('GitHub returned no repos to show; keeping the existing data.');
 
-for (const name of unmatchedNames(allRepos, config)) {
-  console.warn(`Warning: projects.yml names "${name}", which is not one of ${OWNER}'s public repos.`);
+for (const warning of configWarnings(allRepos, config, OWNER)) {
+  console.log(`Warning: projects.yml ${warning}`);
 }
 
 const yearAgo = new Date();

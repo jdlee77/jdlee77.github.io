@@ -7,7 +7,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const STATUS = {
   green: { label: 'Active', detail: 'pushed in the last 30 days' },
   yellow: { label: 'Standby', detail: 'pushed in the last 12 months' },
-  gray: { label: 'Dormant', detail: 'no push in over 12 months' },
+  gray: { label: 'Dormant', detail: 'no push in the last 12 months' },
 };
 
 const relativeFormat = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
@@ -31,16 +31,23 @@ function safeUrl(value) {
   }
 }
 
+/** The date, or null if it is missing or unreadable, so bad data cannot stop a render. */
+function parseDate(iso) {
+  const date = new Date(typeof iso === 'string' ? iso : NaN);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
 function statusOf(pushedAt, now = new Date()) {
-  const pushed = new Date(pushedAt);
+  const pushed = parseDate(pushedAt);
+  if (!pushed) return 'gray';
   if (now - pushed <= 30 * DAY) return 'green';
   const yearAgo = new Date(now);
   yearAgo.setFullYear(yearAgo.getFullYear() - 1);
   return pushed >= yearAgo ? 'yellow' : 'gray';
 }
 
-function relativeTime(iso, now = Date.now()) {
-  const days = Math.max(0, Math.floor((now - Date.parse(iso)) / DAY));
+function relativeTime(date, now = Date.now()) {
+  const days = Math.max(0, Math.floor((now - date) / DAY));
   if (days < 30) return relativeFormat.format(-days, 'day');
   if (days < 365) return relativeFormat.format(-Math.floor(days / 30.44), 'month');
   return relativeFormat.format(-Math.floor(days / 365), 'year');
@@ -48,6 +55,12 @@ function relativeTime(iso, now = Date.now()) {
 
 const commitText = (count) => `${count.toLocaleString('en')} ${count === 1 ? 'commit' : 'commits'}`;
 const unitId = (unit) => `unit-${unit.name}`;
+
+function lastPush(iso) {
+  const date = parseDate(iso);
+  if (!date) return 'Unknown';
+  return element('time', { datetime: iso, title: dateFormat.format(date) }, relativeTime(date));
+}
 
 /* ---------- Cards ---------- */
 
@@ -103,10 +116,7 @@ function repoCard(unit, index) {
   const stat = (term, value) => element('div', {}, element('dt', {}, term), element('dd', {}, value));
   const stats = element('dl', { class: 'unit__stats' },
     stat('Language', unit.language || 'Not listed'),
-    stat('Last push', element('time', {
-      datetime: unit.pushed_at,
-      title: dateFormat.format(new Date(unit.pushed_at)),
-    }, relativeTime(unit.pushed_at))),
+    stat('Last push', lastPush(unit.pushed_at)),
     stat('Last 12 months', commitText(unit.commits_12mo)));
 
   const number = String(index + 1).padStart(2, '0');
