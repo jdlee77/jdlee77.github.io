@@ -1,5 +1,5 @@
-// Local preview that resolves folders the way GitHub Pages does, including
-// index.htm (which the Lifeline Dashboard uses and "npx serve" ignores).
+// Local preview with no dependencies. Like GitHub Pages, it redirects a folder
+// to its trailing-slash address (so relative paths resolve) and serves index.html.
 //
 //   node scripts/serve.mjs [port]
 
@@ -12,7 +12,7 @@ const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
 const port = Number(process.argv[2] ?? 8000);
 
 const TYPES = {
-  '.css': 'text/css', '.html': 'text/html', '.htm': 'text/html', '.js': 'text/javascript',
+  '.css': 'text/css', '.html': 'text/html', '.js': 'text/javascript',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp',
   '.ico': 'image/x-icon', '.xml': 'application/xml', '.md': 'text/plain',
@@ -36,8 +36,7 @@ createServer(async (request, response) => {
 
     if (await isFolder(file)) {
       if (!pathname.endsWith('/')) return reply(301, '', { Location: `${url.pathname}/${url.search}` });
-      const html = join(file, 'index.html');
-      file = (await isFile(html)) ? html : join(file, 'index.htm');
+      file = join(file, 'index.html');
     }
     if (!(await isFile(file))) return reply(404, 'Not found');
 

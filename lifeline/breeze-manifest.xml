@@ -3,8 +3,8 @@
 	<document type="custom-pod" id="com.adobe.connect.LifelineDashboard" version="1.0.001"  minimumConnectServerVersion="11.2"/>
 	<assets>
 		<asset type="document-view">
-			<entry href="index.htm" href-html5="index.htm" />
-			<file href="index.htm"/>
+			<entry href="index.html" href-html5="index.html" />
+			<file href="index.html"/>
 			<file href="js/"/>
 			<file href="js/script.js"/>
             <file href="css/"/>
