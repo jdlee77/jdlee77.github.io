@@ -1,0 +1,17 @@
+# Activity is the 12-month commit count
+
+## Context
+The most active repos belong at the top. Stars measure attention rather than work, and last push alone lets a one-line fix outrank months of effort.
+
+## Decision
+Order Units by:
+1. Pinned repos, in pin order.
+2. Commits in the last 12 months, descending.
+3. Most recent `pushed_at`, to break ties.
+
+Nothing is pinned initially. Status lights are separate and reflect only the last push.
+
+## Consequences
+- Counting commits costs extra API requests (commits endpoint with `since`, paginated).
+- A repo with many small commits outranks one with a few large ones; pins are the manual correction.
+- A recently pushed (green) repo can sit below a yellow one.
