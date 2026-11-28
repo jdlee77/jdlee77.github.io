@@ -1,5 +1,7 @@
 # A checklist issue decides which repos are shown
 
+Extended by [0011](0011-go-to-repo-from-the-checklist.md): the Checklist also chooses the Go-To.
+
 ## Context
 The owner wants to choose what appears, their own repos and starred ones, by ticking a list, without editing files. Choosing was split between `hide` in `projects.yml` and membership of a List, and a starred repo in no List silently stayed off the page.
 

@@ -1,6 +1,6 @@
 # jdlee77.github.io
 
-Jon Lee's portfolio at [jdlee77.github.io](https://jdlee77.github.io/): the projects published on GitHub as [`jdlee77`](https://github.com/jdlee77), most active first, with a mission-control look, a radar that has one blip per repo, and a **Field Kit** of other people's projects worth a look.
+Jon Lee's portfolio at [jdlee77.github.io](https://jdlee77.github.io/): the projects published on GitHub as [`jdlee77`](https://github.com/jdlee77), most active first, with a mission-control look, a radar that has one blip per repo, the **Go-To** repo of the moment under it, and a **Field Kit** of other people's projects worth a look.
 
 Plain HTML, CSS and JavaScript. No framework, no build step, no dependencies.
 
@@ -9,8 +9,9 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no dependencies.
 | To change | Do this | Goes live |
 | --- | --- | --- |
 | **Which repos appear**, yours and starred | Tick or untick them on the [checklist](https://github.com/jdlee77/jdlee77.github.io/issues?q=is%3Aissue+Portfolio+checklist+in%3Atitle) | Within a few minutes |
+| **Your Go-To**, the one starred repo shown under the radar | Tick it under **Go-To** at the top of the [checklist](https://github.com/jdlee77/jdlee77.github.io/issues?q=is%3Aissue+Portfolio+checklist+in%3Atitle) | Within a few minutes |
 | Which heading a starred repo sits under | File it in one of [your Lists](https://github.com/jdlee77?tab=stars) | Overnight, or when you [run the update](https://github.com/jdlee77/jdlee77.github.io/actions/workflows/update-repos.yml) |
-| Notes, List order, tagline, headings, pins, blurbs | [Edit `projects.yml`](https://github.com/jdlee77/jdlee77.github.io/edit/main/projects.yml) and commit to `main` | Within a few minutes |
+| Notes, List order, tagline, headings (the Go-To's too), pins, blurbs | [Edit `projects.yml`](https://github.com/jdlee77/jdlee77.github.io/edit/main/projects.yml) and commit to `main` | Within a few minutes |
 
 To run the update by hand, open the [Update repo data](https://github.com/jdlee77/jdlee77.github.io/actions/workflows/update-repos.yml) workflow and click **Run workflow**. Bookmark that page and the edit link on your phone.
 
@@ -20,13 +21,26 @@ If a change does not appear, check that workflow for a red run. Its log names th
 
 The checklist is an issue in this repo titled **Portfolio checklist**. The update workflow creates it, so there is nothing to set up; pin it (**Pin issue**, on the issue page) to keep it handy.
 
-- A ticked repo is on the page; an unticked one is not. No code or file editing is involved.
+- Below the **Go-To** section, a ticked repo is on the page; an unticked one is not. No code or file editing is involved.
 - It first appears ticked exactly as the page stood.
 - New repos of yours are added ticked. New stars are added unticked, the next night or when you run the update.
 - It lists your public repos (not forks, not this one) and your starred and listed repos by other people.
 - The workflow rewrites the text when repos come, go or change List, keeping only your ticks. Do not add notes of your own to it.
 - Only the issue the workflow created counts, so nobody else can change your page by opening one.
 - Closing it changes nothing. If you delete it, the next run makes a new one from what the page shows then.
+
+## The Go-To
+
+The first section of the checklist, **Go-To**, lists every public repo by someone else that you have starred, whether or not it is ticked for the Field Kit. Tick one to show it under the radar as the repo you are reaching for right now.
+
+- There is one Go-To or none. With none, the panel is not shown.
+- To switch, tick another; the workflow unticks the old one. If you tick several at once, the first of them in the section wins.
+- To clear it, untick it.
+- It also clears if you unstar the repo, or the repo is deleted, made private or renamed.
+- It is independent of the Field Kit: choosing it does not add or remove a card there.
+- The panel shows the repo's description, language, stars, status light, your note from `notes` if you wrote one, and the date you chose it. The date stays while the Go-To stays the same.
+- The heading is `site.go_to_heading` in `projects.yml`.
+- A newly starred repo is offered here the next night, or when you run the update.
 
 ## The Field Kit
 
@@ -48,6 +62,7 @@ Every ticked repo of yours gets a card. Status lights show only the last push: g
 # Page text. Leave a line out to keep the default.
 site:
   tagline: "One sentence about you."
+  go_to_heading: "Go-To // what I'm reaching for right now"
   units_heading: Units
   field_kit_heading: Field Kit
   station_heading: On station
@@ -57,7 +72,7 @@ list_order:
   - TAK
   - All things AI
 
-# Why you recommend a repo.
+# Why you recommend a repo (shown in the Field Kit and on the Go-To).
 notes:
   owner/repo: "Why it is worth a look."
 
@@ -92,7 +107,7 @@ manual:
 
 ## The update workflow
 
-**Update repo data** runs nightly, whenever you tick the checklist or change `projects.yml` on `main`, and by hand. It fetches your repos, stars and public Lists, keeps the ticked ones, merges `projects.yml`, updates the checklist, commits `data/repos.json` if it changed, and asks GitHub Pages to publish it. It uses the built-in `GITHUB_TOKEN`, so there are no secrets to manage.
+**Update repo data** runs nightly, whenever you tick the checklist or change `projects.yml` on `main`, and by hand. It fetches your repos, stars and public Lists, keeps the ticked ones and the Go-To, merges `projects.yml`, updates the checklist, commits `data/repos.json` if it changed, and asks GitHub Pages to publish it. It uses the built-in `GITHUB_TOKEN`, so there are no secrets to manage.
 
 In **Settings → Actions → General**, actions created by GitHub must be allowed, because the workflow uses two of them.
 
@@ -127,7 +142,7 @@ To regenerate the data on your computer (Node 22 or newer):
 node scripts/update-repos.mjs
 ```
 
-Without a `GITHUB_TOKEN` environment variable, GitHub allows 60 requests an hour, stars and Lists are not fetched (the Field Kit repos already in the file are kept), and the checklist is read but never changed.
+Without a `GITHUB_TOKEN` environment variable, GitHub allows 60 requests an hour, stars and Lists are not fetched (the Field Kit repos and Go-To already in the file are kept), and the checklist is read but never changed.
 
 ## Publishing
 

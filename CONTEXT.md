@@ -21,11 +21,11 @@ A ticked repo of the owner's that they have placed ahead of all unpinned repos, 
 _Avoid_: Featured, starred, favorite
 
 **Checklist**:
-The list on GitHub of every repo that could be shown, where the owner ticks the ones that are. It alone decides what is on the portfolio.
+The list on GitHub of every repo that could be shown, where the owner ticks the ones that are and chooses the Go-To. It alone decides which repos are on the portfolio.
 _Avoid_: Settings, hide list, issue
 
 **Ticked**:
-A repo the owner has chosen on the Checklist to show. An unticked repo gets no Unit, Radar blip or Highlight, even if Pinned or in a List.
+A repo the owner has chosen on the Checklist to show as a Unit or Highlight. An unticked repo gets no Unit, Radar blip or Highlight, even if Pinned or in a List. Choosing the Go-To is a separate tick that does not make a repo Ticked.
 _Avoid_: Hidden, enabled, selected
 
 **Override**:
@@ -37,7 +37,7 @@ A Unit the owner writes by hand for a project that has no repo of its own in the
 _Avoid_: Featured card, pinned card
 
 **Status light**:
-A Unit's indicator of how recently its repo was pushed: green within 30 days, yellow within 12 months, gray if older. It reflects recency only, not Activity.
+The indicator on a Unit, Highlight or Go-To of how recently its repo was pushed: green within 30 days, yellow within 12 months, gray if older. It reflects recency only, not Activity.
 _Avoid_: Health, build status
 
 **Field Kit**:
@@ -53,8 +53,12 @@ Someone else's repo that the owner recommends by ticking it. It has a Status lig
 _Avoid_: Starred project (not every star is shown), Unit
 
 **Note**:
-The owner's written reason for recommending a Highlight. A Highlight with a Note is shown ahead of those without.
+The owner's written reason for recommending someone else's repo, shown on its Highlight and on the Go-To. A Highlight with a Note is shown ahead of those without.
 _Avoid_: Review, comment, Override
+
+**Go-To**:
+The one repo by someone else that the owner is reaching for right now, chosen on the Checklist from their stars and shown under the radar with the date it was chosen. There is at most one, and it need not be a Highlight. It has no Radar blip.
+_Avoid_: Favorite, featured repo, pick of the week
 
 **Radar blip**:
 The mark for one repo on the radar; the higher its Activity, the closer it sits to the center. Selecting it leads to that repo's Unit.
