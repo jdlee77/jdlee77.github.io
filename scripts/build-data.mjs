@@ -1,6 +1,8 @@
 // Pure rules for turning GitHub repos plus projects.yml into data/repos.json.
 // The vocabulary (Hidden, Pinned, Override, Activity rank) is defined in CONTEXT.md.
 
+import { buildHighlights } from './highlights.mjs';
+
 const lower = (value) => value.toLowerCase();
 
 /** Repos that get a Unit: public, not a fork, not the site itself, not Hidden. */
@@ -52,9 +54,10 @@ function overrideFields(fields, where) {
 
 /**
  * @param repos GitHub repo objects, each already carrying `commits_12mo`.
- * @returns the contents of data/repos.json, with units in display order.
+ * @param lists the owner's public star Lists (see highlights.mjs).
+ * @returns the contents of data/repos.json, with everything in display order.
  */
-export function buildData({ repos, config, owner }) {
+export function buildData({ repos, lists = [], config, owner }) {
   const pins = new Map();
   for (const name of config.pin.map(lower)) {
     if (!pins.has(name)) pins.set(name, pins.size);
@@ -93,7 +96,11 @@ export function buildData({ repos, config, owner }) {
     ...overrideFields(fields, `manual.${id}`),
   }));
 
-  return { owner, units, manual };
+  // Page text the owner has changed; the page keeps its own text for the rest.
+  const site = Object.fromEntries(Object.entries(config.site).filter(([, value]) => value));
+  const highlights = buildHighlights({ lists, config, owner });
+
+  return { owner, site, units, manual, highlights };
 }
 
 /**

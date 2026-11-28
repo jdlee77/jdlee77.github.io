@@ -2,17 +2,36 @@
 // (see docs/adr/0006) and rejects everything else with a line number, so a typo
 // fails the run instead of being silently ignored.
 
-const LIST_SECTIONS = ['hide', 'pin'];
+// Sections that are a plain list: "- value".
+const LIST_SECTIONS = ['hide', 'pin', 'list_order', 'hide_lists'];
 
+// Sections of named entries, each with indented fields.
 const MAP_SECTIONS = {
   overrides: ['blurb', 'screenshot', 'demo', 'emoji'],
   manual: ['name', 'blurb', 'url', 'demo', 'screenshot', 'emoji'],
 };
 
-const KEY_LINE = /^([A-Za-z0-9._-]+):(?:\s+(.*))?$/;
+const SITE_KEYS = ['tagline', 'station_heading', 'units_heading', 'field_kit_heading'];
+
+// Sections of "key: value" lines, each with a check on the key.
+const VALUE_SECTIONS = {
+  site(key, fail) {
+    if (!SITE_KEYS.includes(key)) fail(`unknown field "${key}" (use ${SITE_KEYS.join(', ')})`);
+  },
+  notes(key, fail) {
+    if (!/^[^/]+\/[^/]+$/.test(key)) fail(`name the repo as "owner/repo", not "${key}"`);
+  },
+};
+
+const SECTIONS = [...LIST_SECTIONS, ...Object.keys(MAP_SECTIONS), ...Object.keys(VALUE_SECTIONS)];
+const SECTION_NAMES = `${SECTIONS.slice(0, -1).join(', ')} or ${SECTIONS.at(-1)}`;
+
+const KEY_LINE = /^([A-Za-z0-9._/-]+):(?:\s+(.*))?$/;
 
 export function parseProjectsYaml(text) {
-  const config = { hide: [], pin: [], overrides: {}, manual: {} };
+  const config = Object.fromEntries(
+    SECTIONS.map((name) => [name, LIST_SECTIONS.includes(name) ? [] : {}]),
+  );
   const seenSections = new Set();
 
   let section = null; // current top-level key, while its block is open
@@ -39,9 +58,7 @@ export function parseProjectsYaml(text) {
       const match = content.match(KEY_LINE) ?? fail('expected "key:"');
       const [, key, rest = ''] = match;
       const isList = LIST_SECTIONS.includes(key);
-      if (!isList && !Object.hasOwn(MAP_SECTIONS, key)) {
-        fail(`unknown key "${key}" (use hide, pin, overrides or manual)`);
-      }
+      if (!SECTIONS.includes(key)) fail(`unknown key "${key}" (use ${SECTION_NAMES})`);
       if (seenSections.has(key)) fail(`"${key}" appears twice`);
       seenSections.add(key);
 
@@ -57,10 +74,10 @@ export function parseProjectsYaml(text) {
       return;
     }
 
-    if (section === null) fail('this line is not under hide, pin, overrides or manual');
+    if (section === null) fail(`this line is not under ${SECTION_NAMES}`);
 
     if (LIST_SECTIONS.includes(section)) {
-      if (!isItem) fail(`"${section}" takes a list: "  - repo-name"`);
+      if (!isItem) fail(`"${section}" takes a list: "  - name"`);
       itemIndent ??= indent;
       if (indent !== itemIndent) fail('list items must line up');
       const value = parseScalar(content.slice(1), fail);
@@ -73,6 +90,14 @@ export function parseProjectsYaml(text) {
     entryIndent ??= indent;
     const match = content.match(KEY_LINE) ?? fail('expected "key: value"');
     const [, key, rest = ''] = match;
+
+    if (Object.hasOwn(VALUE_SECTIONS, section)) {
+      if (indent !== entryIndent) fail('lines must line up');
+      VALUE_SECTIONS[section](key, fail);
+      if (Object.hasOwn(config[section], key)) fail(`"${key}" appears twice`);
+      config[section][key] = parseScalar(rest, fail);
+      return;
+    }
 
     if (indent === entryIndent) {
       if (Object.hasOwn(config[section], key)) fail(`"${key}" appears twice`);

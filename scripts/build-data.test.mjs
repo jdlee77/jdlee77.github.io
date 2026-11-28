@@ -12,7 +12,7 @@ const repo = (name, commits_12mo, pushed_at = '2026-01-01T00:00:00Z', extra = {}
   ...extra,
 });
 
-const config = (partial = {}) => ({ hide: [], pin: [], overrides: {}, manual: {}, ...partial });
+const config = (partial = {}) => ({ ...parseProjectsYaml(''), ...partial });
 const names = (data) => data.units.map((unit) => unit.name);
 const build = (repos, partial) => buildData({ repos, config: config(partial), owner: 'jdlee77' });
 
@@ -128,6 +128,7 @@ test('parses lists, maps, quotes and comments', () => {
     '    name: "Say \\"hi\\""  # trailing',
   ].join('\r\n'));
   assert.deepEqual(parsed, {
+    ...parseProjectsYaml(''),
     hide: ['one', 'two'],
     pin: [],
     overrides: {
