@@ -14,7 +14,7 @@ export function compareActivityRank(a, b) {
   return (
     (a.pin ?? Infinity) - (b.pin ?? Infinity) || // Infinity - Infinity is NaN, which falls through
     b.commits_12mo - a.commits_12mo ||
-    Date.parse(b.pushed_at ?? 0) - Date.parse(a.pushed_at ?? 0) ||
+    Date.parse(b.pushed_at) - Date.parse(a.pushed_at) ||
     a.name.localeCompare(b.name, 'en')
   );
 }
@@ -62,16 +62,22 @@ export function buildData({ repos, config, owner }) {
   );
 
   const units = selectRepos(repos, config, owner)
-    .map((repo) => ({ repo, name: repo.name, pushed_at: repo.pushed_at, commits_12mo: repo.commits_12mo, pin: pins.get(lower(repo.name)) }))
+    .map((repo) => ({
+      repo,
+      name: repo.name,
+      pushed_at: repo.pushed_at ?? repo.created_at, // the page needs a date
+      commits_12mo: repo.commits_12mo,
+      pin: pins.get(lower(repo.name)),
+    }))
     .sort(compareActivityRank)
-    .map(({ repo, pin }) => ({
+    .map(({ repo, pin, pushed_at }) => ({
       name: repo.name,
       url: repo.html_url,
       description: repo.description ?? '',
       topics: repo.topics ?? [],
       language: repo.language ?? '',
       stars: repo.stargazers_count ?? 0,
-      pushed_at: repo.pushed_at,
+      pushed_at,
       commits_12mo: repo.commits_12mo,
       homepage: homepageLink(repo.homepage),
       pinned: pin !== undefined,
