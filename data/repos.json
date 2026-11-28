@@ -99,30 +99,6 @@
       "pinned": false
     },
     {
-      "name": "milemarker",
-      "url": "https://github.com/jdlee77/milemarker",
-      "description": "Mile Marker App",
-      "topics": [],
-      "language": "",
-      "stars": 0,
-      "pushed_at": "2026-08-21T17:32:05Z",
-      "commits_12mo": 1,
-      "homepage": "",
-      "pinned": false
-    },
-    {
-      "name": "B4PS",
-      "url": "https://github.com/jdlee77/B4PS",
-      "description": "Use this space for B4PS addons",
-      "topics": [],
-      "language": "",
-      "stars": 0,
-      "pushed_at": "2026-07-23T14:01:55Z",
-      "commits_12mo": 1,
-      "homepage": "",
-      "pinned": false
-    },
-    {
       "name": "MeshPod",
       "url": "https://github.com/jdlee77/MeshPod",
       "description": "Meshtastic Node Pod \"sled\" for waterproof(ish) case",
@@ -154,18 +130,6 @@
       "language": "HTML",
       "stars": 0,
       "pushed_at": "2024-10-02T23:03:13Z",
-      "commits_12mo": 0,
-      "homepage": "",
-      "pinned": false
-    },
-    {
-      "name": "PACE-Game",
-      "url": "https://github.com/jdlee77/PACE-Game",
-      "description": "",
-      "topics": [],
-      "language": "HTML",
-      "stars": 0,
-      "pushed_at": "2024-10-02T22:54:13Z",
       "commits_12mo": 0,
       "homepage": "",
       "pinned": false
@@ -204,18 +168,6 @@
       "pushed_at": "2013-12-07T17:33:43Z",
       "commits_12mo": 0,
       "homepage": "",
-      "pinned": false
-    },
-    {
-      "name": "Arduino-Projects",
-      "url": "https://github.com/jdlee77/Arduino-Projects",
-      "description": "",
-      "topics": [],
-      "language": "",
-      "stars": 1,
-      "pushed_at": "2012-01-23T16:44:35Z",
-      "commits_12mo": 0,
-      "homepage": "http://www.jonandtina.us/Jon_and_Tina/Jons_Corner_of_the_interwebs/Jons_Corner_of_the_interwebs.html",
       "pinned": false
     }
   ],
