@@ -1,5 +1,7 @@
 # Highlights come from the owner's public star Lists
 
+Changed by [0010](0010-checklist-decides-what-is-shown.md): Lists now only group Highlights; the Checklist decides which are shown.
+
 ## Context
 The owner wants to recommend other people's projects and to choose them personally. Showing every starred repo would publish casual bookmarks as endorsements, and typing repo names into a file repeats work GitHub already does.
 

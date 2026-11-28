@@ -8,20 +8,31 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no dependencies.
 
 | To change | Do this | Goes live |
 | --- | --- | --- |
-| Which projects the Field Kit highlights, and their grouping | Star them and file them in [your Lists](https://github.com/jdlee77?tab=stars) | Overnight, or when you [run the update](https://github.com/jdlee77/jdlee77.github.io/actions/workflows/update-repos.yml) |
-| Notes, List order, hidden Lists, tagline, headings | [Edit `projects.yml`](https://github.com/jdlee77/jdlee77.github.io/edit/main/projects.yml) and commit to `main` | Within a few minutes |
-| Hidden and pinned projects, blurbs for your own projects | Same file | Within a few minutes |
+| **Which repos appear**, yours and starred | Tick or untick them on the [checklist](https://github.com/jdlee77/jdlee77.github.io/issues?q=is%3Aissue+Portfolio+checklist+in%3Atitle) | Within a few minutes |
+| Which heading a starred repo sits under | File it in one of [your Lists](https://github.com/jdlee77?tab=stars) | Overnight, or when you [run the update](https://github.com/jdlee77/jdlee77.github.io/actions/workflows/update-repos.yml) |
+| Notes, List order, tagline, headings, pins, blurbs | [Edit `projects.yml`](https://github.com/jdlee77/jdlee77.github.io/edit/main/projects.yml) and commit to `main` | Within a few minutes |
 
 To run the update by hand, open the [Update repo data](https://github.com/jdlee77/jdlee77.github.io/actions/workflows/update-repos.yml) workflow and click **Run workflow**. Bookmark that page and the edit link on your phone.
 
 If a change does not appear, check that workflow for a red run. Its log names the line of `projects.yml` that could not be read, and the site keeps its previous data until it is fixed.
 
+## The checklist
+
+The checklist is an issue in this repo titled **Portfolio checklist**. The update workflow creates it, so there is nothing to set up; pin it (**Pin issue**, on the issue page) to keep it handy.
+
+- A ticked repo is on the page; an unticked one is not. No code or file editing is involved.
+- It first appears ticked exactly as the page stood.
+- New repos of yours are added ticked. New stars are added unticked, the next night or when you run the update.
+- It lists your public repos (not forks, not this one) and your starred and listed repos by other people.
+- The workflow rewrites the text when repos come, go or change List, keeping only your ticks. Do not add notes of your own to it.
+- Only the issue the workflow created counts, so nobody else can change your page by opening one.
+- Closing it changes nothing. If you delete it, the next run makes a new one from what the page shows then.
+
 ## The Field Kit
 
-- Every **public** List appears, under its own name, with its GitHub description as the intro. Private Lists never appear.
+- Ticked repos are grouped under the public List that holds them, with the List's GitHub description as the intro. Ticked stars in no List go last, under **Other finds**.
 - Your own repos are skipped, and a repo in two Lists appears once, in the first.
-- Lists follow `list_order`, then the alphabet. Within a List, repos with a note come first, then the most recently pushed.
-- A starred repo that is in no List is not shown.
+- Lists follow `list_order`, then the alphabet. Within a group, repos with a note come first, then the most recently pushed.
 
 ## How your own cards are ordered
 
@@ -29,7 +40,7 @@ If a change does not appear, check that workflow for a red run. Its log names th
 2. Then by commits in the last 12 months, most first.
 3. Ties go to the most recent push.
 
-Every public repo of yours gets a card unless it is a fork, is this repo, or is hidden. Status lights show only the last push: green within 30 days, yellow within 12 months, gray if older.
+Every ticked repo of yours gets a card. Status lights show only the last push: green within 30 days, yellow within 12 months, gray if older.
 
 ## `projects.yml`
 
@@ -45,16 +56,10 @@ site:
 list_order:
   - TAK
   - All things AI
-hide_lists:
-  - Some list name
 
 # Why you recommend a repo.
 notes:
   owner/repo: "Why it is worth a look."
-
-# Your own repos with no card and no radar blip. Hiding wins over pinning.
-hide:
-  - pacesnap_corperate
 
 # Your own repos shown first, in this order. Write [] for none.
 pin:
@@ -87,7 +92,7 @@ manual:
 
 ## The update workflow
 
-**Update repo data** runs nightly, whenever `projects.yml` changes on `main`, and by hand. It fetches your repos and public Lists, merges `projects.yml`, commits `data/repos.json` if it changed, and asks GitHub Pages to publish it. It uses the built-in `GITHUB_TOKEN`, so there are no secrets to manage.
+**Update repo data** runs nightly, whenever you tick the checklist or change `projects.yml` on `main`, and by hand. It fetches your repos, stars and public Lists, keeps the ticked ones, merges `projects.yml`, updates the checklist, commits `data/repos.json` if it changed, and asks GitHub Pages to publish it. It uses the built-in `GITHUB_TOKEN`, so there are no secrets to manage.
 
 In **Settings → Actions → General**, actions created by GitHub must be allowed, because the workflow uses two of them.
 
@@ -122,7 +127,7 @@ To regenerate the data on your computer (Node 22 or newer):
 node scripts/update-repos.mjs
 ```
 
-Without a `GITHUB_TOKEN` environment variable, GitHub allows 60 requests an hour (one run uses one per repo shown, plus one), and Lists cannot be read, so the Field Kit repos already in the file are kept.
+Without a `GITHUB_TOKEN` environment variable, GitHub allows 60 requests an hour, stars and Lists are not fetched (the Field Kit repos already in the file are kept), and the checklist is read but never changed.
 
 ## Publishing
 

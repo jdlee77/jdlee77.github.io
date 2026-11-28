@@ -17,12 +17,16 @@ A Unit's place in the display order: Pinned repos first in pin order, then by Ac
 _Avoid_: Score, priority
 
 **Pinned**:
-A repo the owner has placed ahead of all unpinned repos, in an order the owner chooses.
+A ticked repo of the owner's that they have placed ahead of all unpinned repos, in an order the owner chooses.
 _Avoid_: Featured, starred, favorite
 
-**Hidden**:
-A repo the owner has excluded from the portfolio, so it gets no Unit and no Radar blip. Hiding wins over pinning: a repo that is both is Hidden.
-_Avoid_: Private, archived, deleted
+**Checklist**:
+The list on GitHub of every repo that could be shown, where the owner ticks the ones that are. It alone decides what is on the portfolio.
+_Avoid_: Settings, hide list, issue
+
+**Ticked**:
+A repo the owner has chosen on the Checklist to show. An unticked repo gets no Unit, Radar blip or Highlight, even if Pinned or in a List.
+_Avoid_: Hidden, enabled, selected
 
 **Override**:
 Owner-written details for one repo (blurb, screenshot, demo, emoji) that add to or replace what GitHub provides.
@@ -41,11 +45,11 @@ The section of the portfolio that holds the Highlights, shown after the owner's 
 _Avoid_: Favorites, bookmarks, recommendations page
 
 **List**:
-A public GitHub star list of the owner's. Filing a repo in a List is what makes it a Highlight; the List's name and description head its group.
+A public GitHub star list of the owner's. It does not decide what is shown; it groups Highlights, and its name and description head the group.
 _Avoid_: Category, tag, collection
 
 **Highlight**:
-Someone else's repo that the owner recommends by filing it in a List. It has a Status light but no Activity, Activity rank or Radar blip.
+Someone else's repo that the owner recommends by ticking it. It has a Status light but no Activity, Activity rank or Radar blip.
 _Avoid_: Starred project (not every star is shown), Unit
 
 **Note**:

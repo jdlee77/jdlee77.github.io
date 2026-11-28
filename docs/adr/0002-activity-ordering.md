@@ -1,5 +1,7 @@
 # Activity is the 12-month commit count
 
+The "hide beats pin" rule is replaced by [0010](0010-checklist-decides-what-is-shown.md): an unticked repo is not shown, even if pinned.
+
 ## Context
 The most active repos belong at the top. Stars measure attention rather than work, and last push alone lets a one-line fix outrank months of effort.
 
