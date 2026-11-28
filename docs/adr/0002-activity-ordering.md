@@ -9,9 +9,13 @@ Order Units by:
 2. Commits in the last 12 months, descending.
 3. Most recent `pushed_at`, to break ties.
 
-Nothing is pinned initially. Status lights are separate and reflect only the last push.
+Hide beats pin: a repo listed under both `hide` and `pin` is Hidden. Nothing is pinned initially. Status lights are separate and reflect only the last push.
+
+The data script applies this order when it writes `data/repos.json`; the page shows Units in file order.
 
 ## Consequences
 - Counting commits costs extra API requests (commits endpoint with `since`, paginated).
 - A repo with many small commits outranks one with a few large ones; pins are the manual correction.
 - A recently pushed (green) repo can sit below a yellow one.
+- Hiding a repo never requires unpinning it first.
+- Commits are counted on the default branch only, by any author.

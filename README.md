@@ -1,47 +1,103 @@
-# Comms Lifeline Dashboard
+# jdlee77.github.io
 
-## Introduction
+Jon Lee's portfolio at [jdlee77.github.io](https://jdlee77.github.io/): the projects published on GitHub as [`jdlee77`](https://github.com/jdlee77), most active first, with a mission-control look and a radar that has one blip per repo.
 
-The Comms Lifeline Dashboard is a custom POD designed for Adobe Connect, aimed at enhancing communication and collaboration during meetings. This tool integrates seamlessly with Adobe Connect, providing users with an intuitive and efficient way to manage their Community Lifelines Status.
+Plain HTML, CSS and JavaScript. No framework, no build step, no dependencies.
 
-## Features
+## Layout
 
-- **Customizable Interface:** Tailor the dashboard to fit your meeting needs.
-- **Easy Installation:** Simple drag-and-drop installation in Adobe Connect.
-- **Enhanced Communication:** Improve your meeting's flow and engagement.
+| Path | What it is |
+| --- | --- |
+| `index.html`, `assets/` | The portfolio page |
+| `data/repos.json` | Repo data the page reads. Generated, so do not edit it by hand |
+| `projects.yml` | Your settings: hide, pin, per-repo details, manual cards |
+| `scripts/` | The data script, its tests and a local preview server |
+| `.github/workflows/update-repos.yml` | Nightly refresh of `data/repos.json` |
+| `lifeline/` | The Lifeline Dashboard, served at `/lifeline/` |
+| `CONTEXT.md`, `docs/adr/` | Glossary and decision records |
 
-## Installation
+## How cards are ordered
 
-To start using the Comms Lifeline Dashboard in your Adobe Connect meetings, follow these simple steps:
+1. Pinned repos, in the order you pin them.
+2. Then by commits in the last 12 months, most first.
+3. Ties go to the most recent push.
 
-### Step 1: Download
+Every public repo of yours gets a card unless it is a fork, is this repo, or is hidden. Status lights show only the last push: green within 30 days, yellow within 12 months, gray if older.
 
-Click the green `<>Code` button and then Click `Download .zip` from this GitHub repository. Ensure you **DO NOT EXTRACT** the ZIP file after downloading.
+## Editing `projects.yml`
 
-### Step 2: Prepare Adobe Connect (local app version or browser based)
+```yaml
+# No card and no radar blip. Hiding wins over pinning.
+hide:
+  - LifelinesPODs
+  - pacesnap_corperate
 
-Open your Adobe Connect meeting room and navigate to the Share Pods section. If you don't have a Share Pod open, create a new one by selecting the "Share" option from the Pods menu.
+# Shown first, in this order. Write [] for none.
+pin:
+  - my-best-repo
 
-### Step 3: Install the Dashboard
+# Optional details for a repo. Use the fields you need.
+overrides:
+  my-best-repo:
+    blurb: "Replaces the GitHub description."
+    screenshot: assets/screenshots/my-best-repo.png
+    demo: https://example.com
+    emoji: "📻"
 
-Drag the `LifelineDashboard-main.zip` file directly into the Share Pod area of Adobe Connect. Adobe Connect will automatically recognize and install the Comms Lifeline Dashboard as a custom POD.
+# Cards you write yourself, shown above the ranked cards. Only name is required.
+manual:
+  lifeline-dashboard:
+    name: Comms Lifeline Dashboard
+    blurb: "Status board for the Communications lifeline."
+    url: https://github.com/jdlee77/jdlee77.github.io/tree/main/lifeline
+    demo: /lifeline/
+    emoji: "📡"
+```
 
-### Step 4: Enjoy
+- Repo names are the names on GitHub (capitals do not matter).
+- Indent with spaces. Keep each value on one line.
+- Put a value in quotes if it contains `: ` or ` #`.
+- `screenshot` and `demo` take an `https://` address or a path in this repo. Commit screenshot files here.
+- A repo's demo link comes from `demo`, or else from the website set on GitHub.
+- Only these keys and fields are read. Anything else stops the update with a line number, and the site keeps its previous data.
 
-And Bob's your uncle! You're now ready to use the Comms Lifeline Dashboard in your meetings. Customize it as needed to suit your requirements.
+Changes appear after the data is regenerated. Once merged to `main`, open the **Actions** tab, choose **Update repo data**, and click **Run workflow**. Otherwise it happens on the nightly run.
 
-## Support
+## Refreshing data
 
-If you encounter any issues or have questions regarding the installation or use of the Comms Lifeline Dashboard, please feel free to open an issue in this GitHub repository, and we'll get back to you as soon as possible.
+The **Update repo data** workflow runs nightly. It fetches your repos, merges `projects.yml`, commits `data/repos.json` if it changed, and asks GitHub Pages to publish it. It uses the built-in `GITHUB_TOKEN`, so there is nothing to configure. GitHub turns scheduled workflows off after 60 days without activity in a public repo; turn it back on from the Actions tab.
 
-## Contributing
+To regenerate the file on your computer (Node 22 or newer):
 
-Contributions to the Comms Lifeline Dashboard are welcome! If you have suggestions for improvements or new features, please feel free to fork the repository and submit a pull request.
+```sh
+node scripts/update-repos.mjs
+```
+
+Without a `GITHUB_TOKEN` environment variable, GitHub allows 60 requests an hour; one run uses one request per repo shown, plus one.
+
+## Preview and test
+
+```sh
+node scripts/serve.mjs          # http://127.0.0.1:8000/ and /lifeline/
+node --test "scripts/*.test.mjs"
+```
+
+Use this preview server for the dashboard: it opens `index.htm` for `/lifeline/` as GitHub Pages does, which some other static servers do not. Opening `index.html` straight from disk will not load the data.
+
+## Publishing
+
+GitHub Pages publishes `main`, so changes go to a branch first and are merged only with the owner's approval.
+
+## Lifeline Dashboard
+
+The Comms Lifeline Dashboard lives in [`lifeline/`](lifeline/) and runs at [jdlee77.github.io/lifeline/](https://jdlee77.github.io/lifeline/). Click an icon to cycle it through green, yellow, red and gray.
+
+To install it as an Adobe Connect pod:
+
+1. Download this repository and open the `lifeline` folder.
+2. ZIP the **contents** of that folder, not the folder itself, so `breeze-manifest.xml` is at the root of the ZIP.
+3. Drag the ZIP into a Share pod in your Adobe Connect meeting room.
 
 ## License
 
-MIT License
-
-Thanks! -Jon | Washington SWIC
-
-![2024-03-04_8-48-32](https://github.com/jdlee77/LifelineDashboard/assets/1298102/f426be52-f69c-4cbd-825c-a9e1f392c3dd)
+[MIT](LICENSE)
