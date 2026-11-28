@@ -1,4 +1,4 @@
-// Renders data/repos.json as Radar blips, Unit cards and the Field Kit.
+// Renders data/repos.json as Radar blips, the Go-To, Unit cards and the Field Kit.
 // Everything arrives already in display order (see scripts/build-data.mjs). All
 // text is set through textContent, never as HTML.
 
@@ -151,6 +151,47 @@ function manualCard(unit, index) {
   });
 }
 
+/* ---------- Go-To ---------- */
+
+/** "Nov 28", with the year once it is no longer this one. */
+function sinceDate(iso) {
+  const date = parseDate(iso);
+  if (!date) return null;
+  const year = date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric';
+  const text = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year }).format(date);
+  return element('p', { class: 'go-to__since' },
+    'Go-To since ',
+    element('time', { datetime: iso, title: dateFormat.format(date) }, text));
+}
+
+// Someone else's repo that the owner has chosen on the Checklist; hidden if none.
+function showGoTo(repo) {
+  byId('go-to').hidden = !repo;
+  if (!repo) return;
+  const name = `${repo.owner}/${repo.name}`;
+  const note = repo.note
+    ? element('p', { class: 'unit__note' },
+        element('span', { class: 'unit__note-label' }, 'My note'),
+        repo.note)
+    : null;
+
+  byId('go-to-body').replaceChildren(...[
+    element('h3', { class: 'go-to__name' },
+      safeUrl(repo.url) ? element('a', { href: repo.url }, name) : name),
+    element('p', { class: repo.description ? 'unit__blurb' : 'unit__blurb unit__blurb--empty' },
+      repo.description || 'No description on file.'),
+    note,
+    element('div', { class: 'go-to__stats' },
+      element('span', {}, element('span', { class: 'sr-only' }, 'Language: '), repo.language || 'Language not listed'),
+      element('span', {},
+        element('span', { 'aria-hidden': 'true' }, '★ '),
+        element('span', { class: 'sr-only' }, 'GitHub stars: '),
+        (repo.stars ?? 0).toLocaleString('en')),
+      statusBadge(repo.pushed_at)),
+    sinceDate(repo.since),
+  ].filter(Boolean));
+}
+
 /* ---------- Field Kit ---------- */
 
 // A Highlight is someone else's repo, so it names its author and has no Activity.
@@ -250,9 +291,10 @@ async function load() {
   try {
     const response = await fetch('data/repos.json', { cache: 'no-cache' });
     if (!response.ok) throw new Error(`data/repos.json: HTTP ${response.status}`);
-    const { site, units, manual = [], highlights = [] } = await response.json();
+    const { site, go_to: goTo, units, manual = [], highlights = [] } = await response.json();
 
     applySiteText(site);
+    showGoTo(goTo);
     byId('manual-list').replaceChildren(...manual.map(manualCard));
     byId('station').hidden = manual.length === 0;
     byId('unit-list').replaceChildren(...units.map(repoCard));

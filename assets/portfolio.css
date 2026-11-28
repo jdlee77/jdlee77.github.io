@@ -195,6 +195,47 @@ h1 {
 @keyframes sweep { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @keyframes ping { to { box-shadow: 0 0 3px 0 var(--green); opacity: 0.7; } }
 
+/* ---------- Go-To ---------- */
+
+.go-to {
+  position: relative;
+  width: 100%;
+  max-width: 26rem;
+  margin-top: 0.5rem;
+  padding: 1rem 1.1rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+/* Amber corner brackets: the target is locked. */
+.go-to::before, .go-to::after {
+  content: "";
+  position: absolute;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 0 solid var(--amber);
+  pointer-events: none;
+}
+.go-to::before { top: -1px; left: -1px; border-width: 3px 0 0 3px; }
+.go-to::after { right: -1px; bottom: -1px; border-width: 0 3px 3px 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .go-to::before, .go-to::after { animation: lock-on 0.7s ease-out backwards; }
+}
+
+@keyframes lock-on { from { width: 2.5rem; height: 2.5rem; opacity: 0; } }
+
+.go-to__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; margin-top: 0.6rem; }
+.go-to__name { font-size: 1.15rem; line-height: 1.35; overflow-wrap: anywhere; }
+.go-to__stats { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; padding-top: 0.6rem; border-top: 1px dashed var(--line); font-size: 0.82rem; }
+.go-to__since { color: var(--amber); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; }
+
+/* Side by side, the intro stays level with the radar and does not sink as the column grows. */
+@media (min-width: 52.0625rem) {
+  .hero:has(.go-to:not([hidden])) .hero__intro { align-self: start; padding-top: 5.5rem; }
+}
+
 /* ---------- Units ---------- */
 
 main { display: grid; gap: 2.5rem; padding-bottom: 3rem; }

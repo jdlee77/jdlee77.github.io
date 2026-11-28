@@ -11,6 +11,7 @@
 
 site:
   # tagline: "I build field-ready tech: mesh radios, emergency dashboards, and tools for the people who run toward trouble."
+  # go_to_heading: "Go-To // what I'm reaching for right now"
   # units_heading: Units
   # field_kit_heading: Field Kit
   # station_heading: On station
