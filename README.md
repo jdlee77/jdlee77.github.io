@@ -13,7 +13,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no dependencies.
 | `projects.yml` | Your settings: hide, pin, per-repo details, manual cards |
 | `scripts/` | The data script, its tests and a local preview server |
 | `.github/workflows/update-repos.yml` | Nightly refresh of `data/repos.json` |
-| `lifeline/` | The Lifeline Dashboard, served at `/lifeline/` |
+| `lifeline/` | Forwards the old dashboard address to [`lifelines`](https://github.com/jdlee77/lifelines) |
 | `CONTEXT.md`, `docs/adr/` | Glossary and decision records |
 
 ## How cards are ordered
@@ -29,7 +29,6 @@ Every public repo of yours gets a card unless it is a fork, is this repo, or is 
 ```yaml
 # No card and no radar blip. Hiding wins over pinning.
 hide:
-  - LifelinesPODs
   - pacesnap_corperate
 
 # Shown first, in this order. Write [] for none.
@@ -46,11 +45,11 @@ overrides:
 
 # Cards you write yourself, shown above the ranked cards. Only name is required.
 manual:
-  lifeline-dashboard:
-    name: Comms Lifeline Dashboard
-    blurb: "Status board for the Communications lifeline."
-    url: https://github.com/jdlee77/jdlee77.github.io/tree/main/lifeline
-    demo: /lifeline/
+  some-project:
+    name: Some Project
+    blurb: "What it is."
+    url: https://example.com/source
+    demo: https://example.com
     emoji: "📡"
 ```
 
@@ -80,7 +79,7 @@ Without a `GITHUB_TOKEN` environment variable, GitHub allows 60 requests an hour
 ## Preview and test
 
 ```sh
-node scripts/serve.mjs          # http://127.0.0.1:8000/ and /lifeline/
+node scripts/serve.mjs          # http://127.0.0.1:8000/
 node --test "scripts/*.test.mjs"
 ```
 
@@ -89,16 +88,6 @@ The preview server needs nothing installed. Opening `index.html` straight from d
 ## Publishing
 
 GitHub Pages publishes `main`, so changes go to a branch first and are merged only with the owner's approval.
-
-## Lifeline Dashboard
-
-The Comms Lifeline Dashboard lives in [`lifeline/`](lifeline/) and runs at [jdlee77.github.io/lifeline/](https://jdlee77.github.io/lifeline/). Click an icon to cycle it through green, yellow, red and gray.
-
-To install it as an Adobe Connect pod:
-
-1. Download this repository and open the `lifeline` folder.
-2. ZIP the **contents** of that folder, not the folder itself, so `breeze-manifest.xml` is at the root of the ZIP.
-3. Drag the ZIP into a Share pod in your Adobe Connect meeting room.
 
 ## License
 

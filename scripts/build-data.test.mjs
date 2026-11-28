@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile, stat } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { buildData, configWarnings, homepageLink, ownerLink, selectRepos } from './build-data.mjs';
 import { parseProjectsYaml } from './projects-yml.mjs';
@@ -101,14 +101,6 @@ test('warns about names that will have no effect', () => {
 test('a missing push date does not break the order', () => {
   const data = build([repo('undated', 1, null), repo('dated', 1, '2026-01-01T00:00:00Z')]);
   assert.deepEqual(names(data), ['dated', 'undated']);
-});
-
-test('the Lifeline manifest lists files that exist', async () => {
-  const folder = new URL('../lifeline/', import.meta.url);
-  const manifest = await readFile(new URL('breeze-manifest.xml', folder), 'utf8');
-  const paths = [...manifest.matchAll(/href(?:-html5)?="([^"]+)"/g)].map((match) => match[1]);
-  assert.ok(paths.includes('index.html'));
-  for (const path of paths) await stat(new URL(path, folder));
 });
 
 test('reads the committed projects.yml', async () => {

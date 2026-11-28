@@ -7,6 +7,8 @@
 # Repos that get no card and no radar blip. Hiding wins over pinning.
 hide:
   - LifelinesPODs
+  - Lifeline-Pods
+  - lifelines
   - pacesnap_corperate
 
 # Repos shown first, in this order. Write [] for none.
@@ -24,10 +26,10 @@ overrides: {}
 
 # Cards that are not backed by a repo of their own, shown above the ranked cards.
 # Fields: name (required), blurb, url, demo, screenshot, emoji.
-manual:
-  lifeline-dashboard:
-    name: Comms Lifeline Dashboard
-    blurb: "Status board for the Communications community lifeline. Click an icon to cycle it through green, yellow, red and gray. Also installs as an Adobe Connect pod."
-    url: https://github.com/jdlee77/jdlee77.github.io/tree/main/lifeline
-    demo: /lifeline/
-    emoji: "📡"
+#
+# manual:
+#   some-project:
+#     name: Some Project
+#     blurb: "What it is."
+#     demo: https://example.com
+manual: {}

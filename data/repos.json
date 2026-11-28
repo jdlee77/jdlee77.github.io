@@ -182,18 +182,6 @@
       "pinned": false
     },
     {
-      "name": "Lifeline-Pods",
-      "url": "https://github.com/jdlee77/Lifeline-Pods",
-      "description": "Custom FEMA Lifeline PODS",
-      "topics": [],
-      "language": "HTML",
-      "stars": 0,
-      "pushed_at": "2024-03-05T04:15:14Z",
-      "commits_12mo": 0,
-      "homepage": "",
-      "pinned": false
-    },
-    {
       "name": "Sunset-Lights",
       "url": "https://github.com/jdlee77/Sunset-Lights",
       "description": "Lights turn on at sunset off at sunrise",
@@ -230,14 +218,5 @@
       "pinned": false
     }
   ],
-  "manual": [
-    {
-      "id": "lifeline-dashboard",
-      "name": "Comms Lifeline Dashboard",
-      "url": "https://github.com/jdlee77/jdlee77.github.io/tree/main/lifeline",
-      "blurb": "Status board for the Communications community lifeline. Click an icon to cycle it through green, yellow, red and gray. Also installs as an Adobe Connect pod.",
-      "emoji": "📡",
-      "demo": "/lifeline/"
-    }
-  ]
+  "manual": []
 }

@@ -1,5 +1,7 @@
 # Move the Lifeline Dashboard to /lifeline/
 
+Superseded by [0007](0007-lifeline-dashboard-own-repo.md).
+
 ## Context
 The Comms Lifeline Dashboard occupies the root of the live site (`index.htm`), where the portfolio needs to be.
 
