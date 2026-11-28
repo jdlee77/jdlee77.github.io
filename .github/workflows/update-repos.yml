@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "17 9 * * *" # nightly, 09:17 UTC
   workflow_dispatch:
+  push: # publish the owner's edits as soon as they are saved
+    branches: [main]
+    paths: [projects.yml]
 
 permissions:
   contents: write # commit data/repos.json
@@ -18,6 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          # The branch tip, not the commit that started the run: an earlier run may
+          # have added a data commit while this one was waiting.
+          ref: ${{ github.ref }}
           fetch-depth: 0 # full history, so the rebase below always has a base
 
       - uses: actions/setup-node@v6
@@ -49,18 +55,23 @@ jobs:
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
       # A push made with GITHUB_TOKEN does not start a Pages build, so request one.
+      # It retries because the build from the owner's own push may still be running.
       # A failed request only warns: the data is already committed. Manual runs
       # always request a build, which recovers from an earlier failure.
       - name: Publish to GitHub Pages
         if: steps.commit.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
         run: |
-          if ! curl --fail-with-body -sS -X POST \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/pages/builds"
-          then
+          for attempt in 1 2 3; do
+            if curl --fail-with-body -sS -X POST \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/pages/builds"
+            then
+              exit 0
+            fi
             echo
-            echo "::warning::Pages build request failed, so the site may show older data. Check that Settings > Pages deploys from a branch (main), then run this workflow again."
-          fi
+            if [ "$attempt" -lt 3 ]; then sleep 60; fi
+          done
+          echo "::warning::Pages build request failed, so the site may show older data. Check that Settings > Pages deploys from a branch (main), then run this workflow again."
         env:
           GH_TOKEN: ${{ github.token }}
