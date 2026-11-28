@@ -3,7 +3,10 @@
 // fails the run instead of being silently ignored.
 
 // Sections that are a plain list: "- value".
-const LIST_SECTIONS = ['hide', 'pin', 'list_order', 'hide_lists'];
+const LIST_SECTIONS = ['pin', 'list_order'];
+
+// Sections the checklist issue replaced (docs/adr/0010).
+const RETIRED = ['hide', 'hide_lists'];
 
 // Sections of named entries, each with indented fields.
 const MAP_SECTIONS = {
@@ -58,6 +61,7 @@ export function parseProjectsYaml(text) {
       const match = content.match(KEY_LINE) ?? fail('expected "key:"');
       const [, key, rest = ''] = match;
       const isList = LIST_SECTIONS.includes(key);
+      if (RETIRED.includes(key)) fail(`"${key}" was replaced by the checklist issue: untick repos there and delete this section`);
       if (!SECTIONS.includes(key)) fail(`unknown key "${key}" (use ${SECTION_NAMES})`);
       if (seenSections.has(key)) fail(`"${key}" appears twice`);
       seenSections.add(key);

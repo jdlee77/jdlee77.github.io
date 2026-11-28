@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildData } from './build-data.mjs';
-import { buildHighlights, highlightWarnings } from './highlights.mjs';
+import { OTHER, buildHighlights, highlightWarnings } from './highlights.mjs';
 import { parseProjectsYaml } from './projects-yml.mjs';
 
 const repo = (fullName, pushed_at = '2026-01-01T00:00:00Z') => {
@@ -34,23 +34,32 @@ test('noted repos come first, then the most recently pushed', () => {
   assert.ok(!('note' in entry.repos[1]));
 });
 
-test('skips own repos, repeats, hidden Lists and empty Lists', () => {
+test('skips own repos, repeats and empty Lists', () => {
   const lists = [
     list('Alpha', [repo('a/shared'), repo('JDLee77/mine')]),
     list('Beta', [repo('A/Shared'), repo('b/only')]),
     list('Empty', []),
     list('Mine only', [repo('jdlee77/other')]),
-    list('Secret Stash', [repo('c/hidden')]),
   ];
-  assert.deepEqual(shape(build(lists, { hide_lists: ['secret-stash'] })), [
+  assert.deepEqual(shape(build(lists)), [
     ['Alpha', ['a/shared']],
     ['Beta', ['b/only']],
   ]);
 });
 
-test('a repo in a hidden List still shows in a visible one', () => {
-  const lists = [list('A hidden', [repo('a/x')]), list('Shown', [repo('a/x')])];
-  assert.deepEqual(shape(build(lists, { hide_lists: ['A hidden'] })), [['Shown', ['a/x']]]);
+test('only ticked repos show, and stars in no List go last under "Other finds"', () => {
+  const lists = [list('Zed', [repo('a/listed'), repo('a/unticked')])];
+  const stars = [repo('a/Listed'), repo('b/loose'), repo('b/no'), repo('jdlee77/mine')];
+  const highlights = buildHighlights({
+    lists,
+    stars,
+    ticked: new Set(['a/listed', 'b/loose', 'jdlee77/mine']),
+    config: config(),
+    owner: 'jdlee77',
+  });
+  assert.deepEqual(shape(highlights), [['Zed', ['a/listed']], [OTHER.name, ['b/loose']]]);
+  // Earlier output, passed back in, keeps "Other finds" last.
+  assert.deepEqual(shape(build(highlights.toReversed())), shape(highlights));
 });
 
 test('rebuilding from earlier output applies the current notes', () => {
@@ -61,13 +70,12 @@ test('rebuilding from earlier output applies the current notes', () => {
 
 test('warns about Field Kit settings that do nothing', () => {
   const lists = [list('TAK', [repo('a/x')])];
-  const settings = config({ list_order: ['TAK', 'Typo'], hide_lists: ['Nope'], notes: { 'a/x': 'n', 'a/gone': 'n' } });
+  const settings = config({ list_order: ['TAK', 'Typo'], notes: { 'a/x': 'n', 'a/gone': 'n' } });
   const highlights = buildHighlights({ lists, config: settings, owner: 'jdlee77' });
   const warnings = highlightWarnings(lists, highlights, settings);
-  assert.equal(warnings.length, 3);
+  assert.equal(warnings.length, 2);
   assert.match(warnings[0], /"list_order" names "Typo"/);
-  assert.match(warnings[1], /"hide_lists" names "Nope"/);
-  assert.match(warnings[2], /"notes" names "a\/gone"/);
+  assert.match(warnings[1], /"notes" names "a\/gone"/);
 });
 
 test('site text and highlights are written to the data', () => {
@@ -88,7 +96,6 @@ test('parses the Field Kit and page text settings', () => {
     '  field_kit_heading: Field Kit',
     'list_order:',
     '  - All Things AI',
-    'hide_lists: []',
     'notes:',
     '  Some-Owner/Repo.name: Great for off-grid work   # comment',
   ].join('\n'));

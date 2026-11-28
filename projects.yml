@@ -1,5 +1,7 @@
-# Owner settings for the portfolio. Saving this file on main publishes it within
-# a few minutes. See README.md, "Editing the site".
+# Owner settings for the portfolio. To choose which repos appear, tick them on
+# the checklist issue instead (README.md, "Editing the site").
+#
+# Saving this file on main publishes it within a few minutes.
 #
 # Only a small subset of YAML is read: indent with spaces, keep each value on one
 # line, and put a value in quotes if it contains ": " or " #".
@@ -20,22 +22,11 @@ list_order:
   - TAK
   - All things AI
 
-# Lists to leave off the page.
-hide_lists:
-  # - Some list name
-
 # Why you recommend a repo, as "owner/repo: your note".
 notes:
   # paulmandal/atak-forwarder: "Why it is worth a look."
 
 # ---------- Your own projects ----------
-
-# Repos that get no card and no radar blip. Hiding wins over pinning.
-hide:
-  - LifelinesPODs
-  - Lifeline-Pods
-  - lifelines
-  - pacesnap_corperate
 
 # Repos shown first, in this order. Write [] for none.
 pin: []

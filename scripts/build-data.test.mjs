@@ -32,8 +32,13 @@ test('pinned repos come first, in pin order, ignoring case', () => {
   assert.deepEqual(data.units.map((unit) => unit.pinned), [true, true, false]);
 });
 
-test('hide beats pin', () => {
-  const data = build([repo('a', 1), repo('b', 2)], { pin: ['a'], hide: ['A'] });
+test('an unticked repo is left out, even if pinned', () => {
+  const data = buildData({
+    repos: [repo('a', 1), repo('b', 2)],
+    ticked: new Set(['jdlee77/b']),
+    config: config({ pin: ['a'] }),
+    owner: 'jdlee77',
+  });
   assert.deepEqual(names(data), ['b']);
 });
 
@@ -45,7 +50,6 @@ test('excludes forks, private repos and the site itself', () => {
       repo('secret', 0, undefined, { private: true }),
       repo('JDLee77.github.io', 0),
     ],
-    config(),
     'jdlee77',
   );
   assert.deepEqual(selected.map((r) => r.name), ['keep']);
@@ -86,16 +90,14 @@ test('warns about names that will have no effect', () => {
     repo('jdlee77.github.io', 0),
   ];
   const warnings = configWarnings(repos, config({
-    hide: ['Gone', 'ghost'],
     pin: ['A', 'gone', 'forked'],
     overrides: { a: {}, 'JDLee77.github.io': {}, typo: {} },
-  }), 'jdlee77');
-  assert.equal(warnings.length, 5);
-  assert.match(warnings[0], /"hide" names "ghost".*not one of/);
-  assert.match(warnings[1], /"pin" names "gone".*hidden/);
-  assert.match(warnings[2], /"pin" names "forked".*fork/);
-  assert.match(warnings[3], /"overrides" names "JDLee77.github.io".*own repo/);
-  assert.match(warnings[4], /"overrides" names "typo".*not one of/);
+  }), 'jdlee77', new Set(['jdlee77/a']));
+  assert.equal(warnings.length, 4);
+  assert.match(warnings[0], /"pin" names "gone".*unticked/);
+  assert.match(warnings[1], /"pin" names "forked".*fork/);
+  assert.match(warnings[2], /"overrides" names "JDLee77.github.io".*own repo/);
+  assert.match(warnings[3], /"overrides" names "typo".*not one of/);
 });
 
 test('a missing push date does not break the order', () => {
@@ -106,17 +108,17 @@ test('a missing push date does not break the order', () => {
 test('reads the committed projects.yml', async () => {
   const text = await readFile(new URL('../projects.yml', import.meta.url), 'utf8');
   const parsed = parseProjectsYaml(text);
-  assert.ok(Array.isArray(parsed.hide));
   assert.ok(Array.isArray(parsed.pin));
+  assert.ok(Array.isArray(parsed.list_order));
 });
 
 test('parses lists, maps, quotes and comments', () => {
   const parsed = parseProjectsYaml([
     '\uFEFF# comment',
-    'hide:',
+    'pin:',
     '- one   # trailing',
     '- "two"',
-    'pin: []',
+    'list_order: []',
     'overrides:',
     '  My.Repo:',
     "    blurb: 'It''s: here # not a comment'",
@@ -129,8 +131,8 @@ test('parses lists, maps, quotes and comments', () => {
   ].join('\r\n'));
   assert.deepEqual(parsed, {
     ...parseProjectsYaml(''),
-    hide: ['one', 'two'],
-    pin: [],
+    pin: ['one', 'two'],
+    list_order: [],
     overrides: {
       'My.Repo': { blurb: "It's: here # not a comment", demo: 'https://example.com/#top', emoji: '📻' },
       Empty: {},
@@ -139,12 +141,18 @@ test('parses lists, maps, quotes and comments', () => {
   });
 });
 
+test('says what replaced the old hide settings', () => {
+  for (const key of ['hide', 'hide_lists']) {
+    assert.throws(() => parseProjectsYaml(`${key}:\n  - a`), /replaced by the checklist/);
+  }
+});
+
 test('rejects what it does not understand', () => {
   const bad = [
     'hidden:\n  - a', // unknown key
-    'hide: [a, b]', // flow list
-    'hide:\n\t- a', // tab
-    'hide:\n  a: b', // map where a list belongs
+    'pin: [a, b]', // flow list
+    'pin:\n\t- a', // tab
+    'pin:\n  a: b', // map where a list belongs
     'overrides:\n  a:\n    blurbs: x', // unknown field
     'overrides:\n  a:\n    blurb: |\n      x', // block scalar
     'overrides:\n  a:\n    blurb: Tools: many', // unquoted colon

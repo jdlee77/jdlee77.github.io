@@ -1,14 +1,14 @@
 // Pure rules for turning GitHub repos plus projects.yml into data/repos.json.
-// The vocabulary (Hidden, Pinned, Override, Activity rank) is defined in CONTEXT.md.
+// The vocabulary (Ticked, Pinned, Override, Activity rank) is defined in CONTEXT.md.
 
 import { buildHighlights } from './highlights.mjs';
 
 const lower = (value) => value.toLowerCase();
 
-/** Repos that get a Unit: public, not a fork, not the site itself, not Hidden. */
-export function selectRepos(repos, config, owner) {
-  const excluded = new Set([`${owner}.github.io`, ...config.hide].map(lower));
-  return repos.filter((repo) => !repo.private && !repo.fork && !excluded.has(lower(repo.name)));
+/** The owner's repos that can have a Unit: public, not a fork, not the site itself. */
+export function selectRepos(repos, owner) {
+  const site = lower(`${owner}.github.io`);
+  return repos.filter((repo) => !repo.private && !repo.fork && lower(repo.name) !== site);
 }
 
 const time = (iso) => Date.parse(iso) || 0; // a missing date sorts as oldest
@@ -54,10 +54,11 @@ function overrideFields(fields, where) {
 
 /**
  * @param repos GitHub repo objects, each already carrying `commits_12mo`.
- * @param lists the owner's public star Lists (see highlights.mjs).
+ * @param lists the owner's public star Lists, and `stars`, every starred repo (see highlights.mjs).
+ * @param ticked keys ticked on the Checklist ("owner/name", lower case); leave out for all.
  * @returns the contents of data/repos.json, with everything in display order.
  */
-export function buildData({ repos, lists = [], config, owner }) {
+export function buildData({ repos, lists = [], stars = [], ticked, config, owner }) {
   const pins = new Map();
   for (const name of config.pin.map(lower)) {
     if (!pins.has(name)) pins.set(name, pins.size);
@@ -66,7 +67,8 @@ export function buildData({ repos, lists = [], config, owner }) {
     Object.entries(config.overrides).map(([name, fields]) => [lower(name), fields]),
   );
 
-  const units = selectRepos(repos, config, owner)
+  const units = selectRepos(repos, owner)
+    .filter((repo) => !ticked || ticked.has(lower(`${owner}/${repo.name}`)))
     .map((repo) => ({
       repo,
       name: repo.name,
@@ -98,24 +100,23 @@ export function buildData({ repos, lists = [], config, owner }) {
 
   // Page text the owner has changed; the page keeps its own text for the rest.
   const site = Object.fromEntries(Object.entries(config.site).filter(([, value]) => value));
-  const highlights = buildHighlights({ lists, config, owner });
+  const highlights = buildHighlights({ lists, stars, ticked, config, owner });
 
   return { owner, site, units, manual, highlights };
 }
 
 /**
- * Lines in projects.yml that will have no effect: a name that matches no repo, or
- * a pin or override for a repo that gets no Unit.
+ * Lines in projects.yml that will have no effect: a pin or override for a name
+ * that matches no repo, or for a repo that gets no Unit.
  */
-export function configWarnings(repos, config, owner) {
+export function configWarnings(repos, config, owner, ticked) {
   const byName = new Map(repos.map((repo) => [lower(repo.name), repo]));
-  const hidden = new Set(config.hide.map(lower));
 
   const whyExcluded = (repo) => {
     if (lower(repo.name) === lower(`${owner}.github.io`)) return 'is this site\'s own repo (use "manual" instead)';
     if (repo.private) return 'is private';
     if (repo.fork) return 'is a fork';
-    if (hidden.has(lower(repo.name))) return 'is hidden (hiding wins)';
+    if (ticked && !ticked.has(lower(`${owner}/${repo.name}`))) return 'is unticked on the checklist';
     return null;
   };
 
@@ -123,13 +124,10 @@ export function configWarnings(repos, config, owner) {
   const check = (section, names) => {
     for (const name of names) {
       const repo = byName.get(lower(name));
-      const reason = !repo
-        ? `is not one of ${owner}'s public repos`
-        : section !== 'hide' && whyExcluded(repo);
+      const reason = repo ? whyExcluded(repo) : `is not one of ${owner}'s public repos`;
       if (reason) warnings.add(`"${section}" names "${name}", which ${reason}.`);
     }
   };
-  check('hide', config.hide);
   check('pin', config.pin);
   check('overrides', Object.keys(config.overrides));
   return [...warnings];

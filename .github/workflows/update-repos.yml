@@ -7,16 +7,24 @@ on:
   push: # publish the owner's edits as soon as they are saved
     branches: [main]
     paths: [projects.yml]
+  issues: # the owner ticking or unticking a box on the checklist
+    types: [edited]
 
 permissions:
   contents: write # commit data/repos.json
   pages: write # ask Pages to publish that commit
-
-concurrency:
-  group: update-repo-data
+  issues: write # create the checklist and add new repos to it
 
 jobs:
   update:
+    # Anyone can open an issue here; only the checklist this workflow made counts.
+    if: >-
+      github.event_name != 'issues' ||
+      (github.event.issue.user.login == 'github-actions[bot]' &&
+      contains(github.event.issue.body, '<!-- portfolio-checklist -->'))
+    # On the job, so that skipped runs cannot cancel a waiting one.
+    concurrency:
+      group: update-repo-data
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
