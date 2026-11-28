@@ -1,0 +1,222 @@
+// Renders data/repos.json as Radar blips and Unit cards. Units arrive already in
+// Activity rank order (see scripts/build-data.mjs). All text is set through
+// textContent, never as HTML.
+
+const DAY = 24 * 60 * 60 * 1000;
+
+const STATUS = {
+  green: { label: 'Active', detail: 'pushed in the last 30 days' },
+  yellow: { label: 'Standby', detail: 'pushed in the last 12 months' },
+  gray: { label: 'Dormant', detail: 'no push in over 12 months' },
+};
+
+const relativeFormat = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium' });
+const byId = (id) => document.getElementById(id);
+
+function element(tag, attributes = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  node.append(...children.filter(Boolean));
+  return node;
+}
+
+function safeUrl(value) {
+  if (!value) return null;
+  try {
+    const url = new URL(value, document.baseURI);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function statusOf(pushedAt, now = new Date()) {
+  const pushed = new Date(pushedAt);
+  if (now - pushed <= 30 * DAY) return 'green';
+  const yearAgo = new Date(now);
+  yearAgo.setFullYear(yearAgo.getFullYear() - 1);
+  return pushed >= yearAgo ? 'yellow' : 'gray';
+}
+
+function relativeTime(iso, now = Date.now()) {
+  const days = Math.max(0, Math.floor((now - Date.parse(iso)) / DAY));
+  if (days < 30) return relativeFormat.format(-days, 'day');
+  if (days < 365) return relativeFormat.format(-Math.floor(days / 30.44), 'month');
+  return relativeFormat.format(-Math.floor(days / 365), 'year');
+}
+
+const commitText = (count) => `${count.toLocaleString('en')} ${count === 1 ? 'commit' : 'commits'}`;
+const unitId = (unit) => `unit-${unit.name}`;
+
+/* ---------- Cards ---------- */
+
+function actionLink(href, text, name) {
+  if (!safeUrl(href)) return null;
+  return element('a', { href }, text, element('span', { class: 'sr-only' }, `: ${name}`));
+}
+
+function card(unit, { id, callsign, status, stats }) {
+  const titleId = `${id}-title`;
+  const emoji = unit.emoji && element('span', { class: 'unit__emoji', 'aria-hidden': 'true' }, unit.emoji);
+
+  let screenshot = null;
+  if (safeUrl(unit.screenshot)) {
+    screenshot = element('img', {
+      class: 'unit__shot',
+      src: unit.screenshot,
+      alt: `Screenshot of ${unit.name}`,
+      loading: 'lazy',
+      decoding: 'async',
+    });
+    screenshot.addEventListener('error', () => screenshot.remove());
+  }
+
+  const blurb = unit.blurb || unit.description;
+  const topics = unit.topics?.length
+    ? element('ul', { class: 'unit__topics', 'aria-label': 'Topics' },
+        ...unit.topics.map((topic) => element('li', {}, topic)))
+    : null;
+
+  const links = element('p', { class: 'unit__links' },
+    actionLink(unit.url, 'Repo', unit.name),
+    actionLink(unit.demo || unit.homepage, 'Demo', unit.name));
+
+  return element('li', {},
+    element('article', { class: 'unit', id, tabindex: '-1', 'aria-labelledby': titleId },
+      element('div', { class: 'unit__bar' },
+        element('span', { class: 'unit__callsign' }, callsign),
+        status),
+      element('h3', { id: titleId }, emoji, unit.name),
+      screenshot,
+      element('p', { class: blurb ? 'unit__blurb' : 'unit__blurb unit__blurb--empty' },
+        blurb || 'No description on file.'),
+      topics,
+      stats,
+      links));
+}
+
+function repoCard(unit, index) {
+  const status = statusOf(unit.pushed_at);
+  const { label, detail } = STATUS[status];
+
+  const stat = (term, value) => element('div', {}, element('dt', {}, term), element('dd', {}, value));
+  const stats = element('dl', { class: 'unit__stats' },
+    stat('Language', unit.language || 'Not listed'),
+    stat('Last push', element('time', {
+      datetime: unit.pushed_at,
+      title: dateFormat.format(new Date(unit.pushed_at)),
+    }, relativeTime(unit.pushed_at))),
+    stat('Last 12 months', commitText(unit.commits_12mo)));
+
+  const number = String(index + 1).padStart(2, '0');
+  return card(unit, {
+    id: unitId(unit),
+    callsign: `Unit-${number}${unit.pinned ? ' · pinned' : ''}`,
+    status: element('span', { class: 'unit__status', title: detail },
+      element('span', { class: `light light--${status}`, 'aria-hidden': 'true' }),
+      label,
+      element('span', { class: 'sr-only' }, `, ${detail}`)),
+    stats,
+  });
+}
+
+function manualCard(unit, index) {
+  return card(unit, {
+    id: `station-${unit.id}`,
+    callsign: `Base-${String(index + 1).padStart(2, '0')}`,
+  });
+}
+
+/* ---------- Radar ---------- */
+
+// Distances are fractions of the radar's radius.
+const OUTER = 0.9;
+const INNER = 0.14;
+const SPACING = 0.17;
+const GOLDEN_ANGLE = 137.508;
+
+/** More Activity means closer to the center; angles only keep blips apart. */
+function placeBlips(units) {
+  const most = Math.max(0, ...units.map((unit) => unit.commits_12mo));
+  const placed = [];
+  return units.map((unit, index) => {
+    const share = most ? Math.log1p(unit.commits_12mo) / Math.log1p(most) : 0;
+    const radius = OUTER - share * (OUTER - INNER);
+    let best;
+    // Try the golden angle first, then step around the ring to the clearest spot.
+    for (let step = 0; step < 36; step += 1) {
+      const angle = ((index * GOLDEN_ANGLE + 40 + step * 10) * Math.PI) / 180;
+      const point = { x: radius * Math.cos(angle), y: radius * Math.sin(angle) };
+      point.gap = Math.min(Infinity, ...placed.map((p) => Math.hypot(p.x - point.x, p.y - point.y)));
+      if (!best || point.gap > best.gap) best = point;
+      if (best.gap >= SPACING) break;
+    }
+    placed.push(best);
+    return best;
+  });
+}
+
+function drawRadar(units) {
+  const readout = byId('readout');
+  const idle = readout.textContent;
+  const points = placeBlips(units);
+
+  byId('blips').replaceChildren(...units.map((unit, index) => {
+    const status = statusOf(unit.pushed_at);
+    const summary = `${unit.name}: ${commitText(unit.commits_12mo)} in the last 12 months`;
+    const blip = element('a', {
+      class: `blip blip--${status}`,
+      href: `#${unitId(unit)}`,
+      'aria-label': `${summary}, ${STATUS[status].label.toLowerCase()}`,
+      title: summary,
+    });
+    blip.style.left = `${50 + points[index].x * 50}%`;
+    blip.style.top = `${50 + points[index].y * 50}%`;
+    for (const type of ['pointerenter', 'focus']) {
+      blip.addEventListener(type, () => { readout.textContent = summary; });
+    }
+    for (const type of ['pointerleave', 'blur']) {
+      blip.addEventListener(type, () => { readout.textContent = idle; });
+    }
+    return element('li', {}, blip);
+  }));
+}
+
+byId('sweep-toggle').addEventListener('click', (event) => {
+  const paused = byId('radar').classList.toggle('radar--paused');
+  event.currentTarget.setAttribute('aria-pressed', String(paused));
+});
+
+/* ---------- Load ---------- */
+
+async function load() {
+  const notice = byId('notice');
+  try {
+    const response = await fetch('data/repos.json', { cache: 'no-cache' });
+    if (!response.ok) throw new Error(`data/repos.json: HTTP ${response.status}`);
+    const { units, manual = [] } = await response.json();
+
+    byId('manual-list').replaceChildren(...manual.map(manualCard));
+    byId('station').hidden = manual.length === 0;
+    byId('unit-list').replaceChildren(...units.map(repoCard));
+    drawRadar(units);
+
+    notice.textContent = units.length ? '' : 'No units reporting yet.';
+    notice.hidden = units.length > 0;
+
+    // A link straight to a card arrives before the card exists, so go there now.
+    // Setting the hash again also applies the :target highlight.
+    if (location.hash) {
+      const hash = location.hash;
+      history.replaceState(null, '', location.pathname + location.search);
+      location.replace(hash);
+    }
+  } catch (error) {
+    console.error(error);
+    const link = element('a', { href: 'https://github.com/jdlee77?tab=repositories' }, 'GitHub');
+    notice.replaceChildren('Lost contact with the unit data. See the projects on ', link, '.');
+  }
+}
+
+load();
