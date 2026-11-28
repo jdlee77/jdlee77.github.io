@@ -1,7 +1,7 @@
 // Pure rules for turning GitHub repos plus projects.yml into data/repos.json.
 // The vocabulary (Ticked, Pinned, Override, Activity rank) is defined in CONTEXT.md.
 
-import { buildHighlights } from './highlights.mjs';
+import { buildHighlights, noteAdder } from './highlights.mjs';
 
 const lower = (value) => value.toLowerCase();
 
@@ -56,9 +56,10 @@ function overrideFields(fields, where) {
  * @param repos GitHub repo objects, each already carrying `commits_12mo`.
  * @param lists the owner's public star Lists, and `stars`, every starred repo (see highlights.mjs).
  * @param ticked keys ticked on the Checklist ("owner/name", lower case); leave out for all.
+ * @param goTo the Go-To from resolveGoTo (see go-to.mjs), if there is one.
  * @returns the contents of data/repos.json, with everything in display order.
  */
-export function buildData({ repos, lists = [], stars = [], ticked, config, owner }) {
+export function buildData({ repos, lists = [], stars = [], ticked, goTo, config, owner }) {
   const pins = new Map();
   for (const name of config.pin.map(lower)) {
     if (!pins.has(name)) pins.set(name, pins.size);
@@ -102,7 +103,14 @@ export function buildData({ repos, lists = [], stars = [], ticked, config, owner
   const site = Object.fromEntries(Object.entries(config.site).filter(([, value]) => value));
   const highlights = buildHighlights({ lists, stars, ticked, config, owner });
 
-  return { owner, site, units, manual, highlights };
+  return {
+    owner,
+    site,
+    ...(goTo ? { go_to: noteAdder(config)(goTo) } : {}),
+    units,
+    manual,
+    highlights,
+  };
 }
 
 /**

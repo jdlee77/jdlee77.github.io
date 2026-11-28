@@ -78,6 +78,12 @@ test('warns about Field Kit settings that do nothing', () => {
   assert.match(warnings[1], /"notes" names "a\/gone"/);
 });
 
+test('a Note on the Go-To is shown, so it draws no warning', () => {
+  const settings = config({ notes: { 'a/goto': 'n' } });
+  assert.equal(highlightWarnings([], [], settings, repo('A/GoTo')).length, 0);
+  assert.equal(highlightWarnings([], [], settings, null).length, 1);
+});
+
 test('site text and highlights are written to the data', () => {
   const data = buildData({
     repos: [],

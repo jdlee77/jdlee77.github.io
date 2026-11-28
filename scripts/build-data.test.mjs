@@ -73,6 +73,32 @@ test('manual units are listed apart from repo units', () => {
   assert.deepEqual(names(data), ['a']);
 });
 
+test('the Go-To is written with its Note, apart from the Field Kit', () => {
+  const goTo = {
+    owner: 'Them', name: 'Maps', url: 'https://github.com/Them/Maps', description: 'Maps', language: 'Java',
+    stars: 5, pushed_at: '2026-11-01T00:00:00Z', since: '2026-11-28T12:00:00.000Z', note: 'an old note',
+  };
+  const data = buildData({
+    repos: [], stars: [goTo], ticked: new Set(), goTo, owner: 'jdlee77',
+    config: config({ notes: { 'them/maps': 'my daily map' } }),
+  });
+  assert.deepEqual(data.go_to, { ...goTo, note: 'my daily map' });
+  assert.deepEqual(data.highlights, []);
+
+  const unwritten = buildData({ repos: [], goTo, config: config(), owner: 'jdlee77' });
+  assert.ok(!('note' in unwritten.go_to), 'a Note removed from projects.yml goes');
+});
+
+test('with no Go-To the data has none', () => {
+  assert.ok(!('go_to' in build([])));
+  assert.ok(!('go_to' in buildData({ repos: [], goTo: null, config: config(), owner: 'jdlee77' })));
+});
+
+test('the Go-To heading can be set in projects.yml', () => {
+  const parsed = parseProjectsYaml('site:\n  go_to_heading: "Go-To // in my pack"\n');
+  assert.deepEqual(parsed.site, { go_to_heading: 'Go-To // in my pack' });
+});
+
 test('rejects unsafe links', () => {
   assert.throws(() => ownerLink('javascript:alert(1)', 'demo'));
   assert.throws(() => ownerLink('//elsewhere.example', 'demo'));

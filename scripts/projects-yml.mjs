@@ -14,7 +14,7 @@ const MAP_SECTIONS = {
   manual: ['name', 'blurb', 'url', 'demo', 'screenshot', 'emoji'],
 };
 
-const SITE_KEYS = ['tagline', 'station_heading', 'units_heading', 'field_kit_heading'];
+const SITE_KEYS = ['tagline', 'go_to_heading', 'station_heading', 'units_heading', 'field_kit_heading'];
 
 // Sections of "key: value" lines, each with a check on the key.
 const VALUE_SECTIONS = {

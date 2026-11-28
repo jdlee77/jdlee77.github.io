@@ -12,6 +12,16 @@ export const OTHER = { name: 'Other finds', slug: '_other' };
 /** True if one of the names is the List's name or its URL slug. */
 const isNamed = (list, name) => lower(name) === lower(list.name) || lower(name) === lower(list.slug);
 
+/** @returns a function giving a repo the Note projects.yml has for it now, if any. */
+export function noteAdder(config) {
+  const notes = new Map(Object.entries(config.notes).map(([key, note]) => [lower(key), note]));
+  // A Note already on the repo is from an earlier run, so it is dropped first.
+  return ({ note, ...repo }) => {
+    const written = notes.get(repoKey(repo));
+    return written ? { ...repo, note: written } : repo;
+  };
+}
+
 /**
  * @param lists the owner's public Lists:
  *   [{ name, slug, description, repos: [{ owner, name, url, description, language, stars, pushed_at }] }]
@@ -21,7 +31,7 @@ const isNamed = (list, name) => lower(name) === lower(list.name) || lower(name) 
  *   repeats and empty groups are left out.
  */
 export function buildHighlights({ lists, stars = [], ticked, config, owner }) {
-  const notes = new Map(Object.entries(config.notes).map(([key, note]) => [lower(key), note]));
+  const withNote = noteAdder(config);
   const position = (list) => {
     const index = config.list_order.findIndex((name) => isNamed(list, name));
     return index === -1 ? Infinity : index;
@@ -35,10 +45,7 @@ export function buildHighlights({ lists, stars = [], ticked, config, owner }) {
       seen.add(key);
       return true;
     })
-    .map(({ note, ...repo }) => {
-      const written = notes.get(repoKey(repo));
-      return written ? { ...repo, note: written } : repo;
-    })
+    .map(withNote)
     .sort((a, b) =>
       Boolean(b.note) - Boolean(a.note) ||
       time(b.pushed_at) - time(a.pushed_at) ||
@@ -63,8 +70,8 @@ export function buildHighlights({ lists, stars = [], ticked, config, owner }) {
   return [...named, other].filter((group) => group.repos.length > 0);
 }
 
-/** Field Kit lines in projects.yml that will have no effect. */
-export function highlightWarnings(lists, highlights, config) {
+/** Field Kit lines in projects.yml that will have no effect. A Note also shows on the Go-To. */
+export function highlightWarnings(lists, highlights, config, goTo = null) {
   const warnings = [];
   for (const name of config.list_order) {
     if (!lists.some((list) => isNamed(list, name))) {
@@ -72,6 +79,7 @@ export function highlightWarnings(lists, highlights, config) {
     }
   }
   const shown = new Set(highlights.flatMap((list) => list.repos.map(repoKey)));
+  if (goTo) shown.add(repoKey(goTo));
   for (const key of Object.keys(config.notes)) {
     if (!shown.has(lower(key))) {
       warnings.push(`"notes" names "${key}", which is not shown. Tick it on the checklist.`);

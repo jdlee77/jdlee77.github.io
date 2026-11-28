@@ -1,20 +1,22 @@
 // Fetches the owner's repos, stars and Lists from GitHub, keeps those ticked on
-// the Checklist, merges projects.yml, and writes data/repos.json. Node 22+, no
-// dependencies.
+// the Checklist, picks up the Go-To chosen there, merges projects.yml, and writes
+// data/repos.json. Node 22+, no dependencies.
 //
 //   node scripts/update-repos.mjs
 //
 // Uses GITHUB_TOKEN if it is set (the nightly Action sets it), and only then
 // creates or updates the Checklist issue. Without it the GitHub API allows 60
 // requests an hour, and stars and Lists are not fetched, so the Field Kit repos
-// already in the file are kept. Any failed request aborts the run and leaves
-// data/repos.json untouched.
+// and the Go-To already in the file are kept. Any failed request aborts the run and
+// leaves data/repos.json untouched.
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { buildData, configWarnings, selectRepos } from './build-data.mjs';
 import {
-  checklistSections, findChecklist, parseChecklist, renderChecklist, repoKey, resolveTicks, saveChecklist,
+  checklistSections, findChecklist, parseChecklist, parseGoToTicks, renderChecklist, repoKey, resolveTicks,
+  saveChecklist,
 } from './checklist.mjs';
+import { goToCandidates, resolveGoTo } from './go-to.mjs';
 import { highlightWarnings } from './highlights.mjs';
 import { parseProjectsYaml } from './projects-yml.mjs';
 import { fetchStarLists, graphqlClient } from './star-lists.mjs';
@@ -105,7 +107,7 @@ if (token) {
   lists = await fetchStarLists(OWNER, graphqlClient(token));
   stars = await listStars();
 } else {
-  console.log('No GITHUB_TOKEN: keeping the Field Kit repos already in data/repos.json.');
+  console.log('No GITHUB_TOKEN: keeping the Field Kit repos and Go-To already in data/repos.json.');
 }
 
 // The Checklist is read as late as possible and saved straight away, so that a
@@ -123,7 +125,17 @@ const shown = new Set([
 ]);
 const issue = await findChecklist(siteApi);
 const ticked = resolveTicks(sections, issue && parseChecklist(issue.body), shown);
-if (token) console.log(await saveChecklist(siteApi, issue, renderChecklist(sections, ticked)));
+const goTo = resolveGoTo({
+  stars: token ? stars : null,
+  ticks: issue && parseGoToTicks(issue.body),
+  current: before.go_to,
+  owner: OWNER,
+  now: new Date(),
+});
+if (token) {
+  const body = renderChecklist(sections, ticked, { repos: goToCandidates(stars, OWNER), chosen: goTo });
+  console.log(await saveChecklist(siteApi, issue, body));
+}
 
 const yearAgo = new Date();
 yearAgo.setUTCFullYear(yearAgo.getUTCFullYear() - 1);
@@ -135,12 +147,12 @@ for (const repo of own) {
   }
 }
 
-const data = buildData({ repos: own, lists, stars, ticked, config, owner: OWNER });
+const data = buildData({ repos: own, lists, stars, ticked, goTo, config, owner: OWNER });
 
 // Field Kit names can only be checked against Lists that were really fetched.
 const warnings = [
   ...configWarnings(allRepos, config, OWNER, ticked),
-  ...(token ? highlightWarnings(lists, data.highlights, config) : []),
+  ...(token ? highlightWarnings(lists, data.highlights, config, goTo) : []),
 ];
 for (const warning of warnings) {
   console.log(`Warning: projects.yml ${warning}`);

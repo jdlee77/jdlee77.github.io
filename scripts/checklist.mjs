@@ -1,6 +1,6 @@
 // The Checklist: an issue in this repo whose tick boxes decide which repos are
-// shown (docs/adr/0010). The workflow creates it and keeps its lines up to date;
-// the owner only ticks and unticks.
+// shown (docs/adr/0010) and which one is the Go-To (docs/adr/0011). The workflow
+// creates it and keeps its lines up to date; the owner only ticks and unticks.
 
 import { OTHER, buildHighlights } from './highlights.mjs';
 
@@ -9,6 +9,10 @@ export const TITLE = 'Portfolio checklist: tick the repos to show';
 const BOT = 'github-actions[bot]';
 
 export const repoKey = (repo) => `${repo.owner}/${repo.name}`.toLowerCase();
+
+// The heading of the section where one repo is ticked as the Go-To.
+const GO_TO = 'Go-To';
+const GO_TO_HELP = 'Separate from the lists below: tick one repo to show it under the radar as your Go-To. Ticking another switches to it, and unticking it shows none. If you tick several at once, the first of them here wins.';
 
 const INTRO = [
   MARKER,
@@ -32,14 +36,43 @@ export function checklistSections({ own, lists, stars, config, owner }) {
   return [{ title: 'My repos', repos: [...own].sort(byName), own: true }, ...starred];
 }
 
-/** @returns a Map from "owner/name" (lower case) to ticked, read from the issue text. */
-export function parseChecklist(body) {
-  const ticks = new Map();
+/**
+ * The issue's task-list lines. The Go-To section lists repos that also have a line
+ * further down, so each line says whether it is in that section.
+ */
+function readLines(body) {
+  const lines = [];
+  let inGoTo = false;
+  let hasGoTo = false;
   for (const line of body.split(/\r?\n/)) {
+    const heading = line.match(/^## +(.*?)\s*$/);
+    if (heading) {
+      inGoTo = heading[1] === GO_TO;
+      hasGoTo ||= inGoTo;
+      continue;
+    }
     const match = line.match(/^\s*[-*+] \[([ xX])\] .*?github\.com\/([\w.-]+)\/([\w.-]+)/);
-    if (match) ticks.set(`${match[2]}/${match[3]}`.toLowerCase(), match[1] !== ' ');
+    if (match) lines.push({ key: `${match[2]}/${match[3]}`.toLowerCase(), ticked: match[1] !== ' ', inGoTo });
   }
-  return ticks;
+  return { lines, hasGoTo };
+}
+
+/**
+ * @returns a Map from "owner/name" (lower case) to ticked, read from the issue text.
+ *   The Go-To section is not part of it.
+ */
+export function parseChecklist(body) {
+  const { lines } = readLines(body);
+  return new Map(lines.filter((line) => !line.inGoTo).map((line) => [line.key, line.ticked]));
+}
+
+/**
+ * @returns the keys ticked in the Go-To section, in the order they appear, or null
+ *   if the issue has no such section.
+ */
+export function parseGoToTicks(body) {
+  const { lines, hasGoTo } = readLines(body);
+  return hasGoTo ? lines.filter((line) => line.inGoTo && line.ticked).map((line) => line.key) : null;
 }
 
 /**
@@ -59,16 +92,25 @@ export function resolveTicks(sections, saved, shown) {
   return ticked;
 }
 
-export function renderChecklist(sections, ticked) {
+const taskLine = (repo, ticked, label = `${repo.owner}/${repo.name}`) =>
+  `- [${ticked ? 'x' : ' '}] [${label}](https://github.com/${repo.owner}/${repo.name})`;
+
+/**
+ * @param goTo the repos that can be the Go-To, in order, and the one that is, if any
+ */
+export function renderChecklist(sections, ticked, goTo = { repos: [], chosen: null }) {
   const lines = [...INTRO];
+  if (goTo.repos.length > 0) {
+    const chosen = goTo.chosen && repoKey(goTo.chosen);
+    lines.push('', `## ${GO_TO}`, '', GO_TO_HELP, '');
+    for (const repo of goTo.repos) lines.push(taskLine(repo, repoKey(repo) === chosen));
+  }
   for (const { title, repos, own } of sections) {
     if (repos.length === 0) continue;
     // A List name must not notify anyone who happens to share it with a username.
     lines.push('', `## ${title.replaceAll('@', '@​')}`, '');
     for (const repo of repos) {
-      const label = own ? repo.name : `${repo.owner}/${repo.name}`;
-      const box = ticked.has(repoKey(repo)) ? 'x' : ' ';
-      lines.push(`- [${box}] [${label}](https://github.com/${repo.owner}/${repo.name})`);
+      lines.push(taskLine(repo, ticked.has(repoKey(repo)), own ? repo.name : undefined));
     }
   }
   return `${lines.join('\n')}\n`;
