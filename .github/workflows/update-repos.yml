@@ -1,0 +1,57 @@
+name: Update repo data
+
+on:
+  schedule:
+    - cron: "17 9 * * *" # nightly, 09:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write # commit data/repos.json
+  pages: write # ask Pages to publish that commit
+
+concurrency:
+  group: update-repo-data
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Test the data script
+        run: node --test "scripts/*.test.mjs"
+
+      - name: Fetch repo data
+        run: node scripts/update-repos.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Commit if changed
+        id: commit
+        run: |
+          if [ -z "$(git status --porcelain -- data/repos.json)" ]; then
+            echo "No change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/repos.json
+          git commit -m "chore(data): refresh repo stats"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # A push made with GITHUB_TOKEN does not start a Pages build, so request one.
+      # Manual runs always request it, which also recovers from a failed request.
+      - name: Publish to GitHub Pages
+        if: steps.commit.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          curl --fail-with-body -sS -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/pages/builds"
+        env:
+          GH_TOKEN: ${{ github.token }}
