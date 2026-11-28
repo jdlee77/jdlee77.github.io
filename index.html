@@ -20,7 +20,7 @@
       <p class="eyebrow">Station online // Mission control</p>
       <h1>Jon Lee</h1>
       <p class="handle"><a href="https://github.com/jdlee77">jdlee77<span class="sr-only"> on GitHub</span></a></p>
-      <p class="tagline">I build field-ready tech: mesh radios, emergency dashboards, and tools for the people who run toward trouble.</p>
+      <p class="tagline" data-site="tagline">I build field-ready tech: mesh radios, emergency dashboards, and tools for the people who run toward trouble.</p>
       <ul class="legend" aria-label="Status lights">
         <li><span class="light light--green" aria-hidden="true"></span> Active: pushed in the last 30 days</li>
         <li><span class="light light--yellow" aria-hidden="true"></span> Standby: pushed in the last 12 months</li>
@@ -48,17 +48,22 @@
 
   <main>
     <section id="station" aria-labelledby="station-title" hidden>
-      <h2 id="station-title">On station <small>live on this site</small></h2>
+      <h2 id="station-title"><span data-site="station_heading">On station</span> <small>live on this site</small></h2>
       <ul class="units units--manual" id="manual-list"></ul>
     </section>
 
     <section id="units" aria-labelledby="units-title" tabindex="-1">
-      <h2 id="units-title">Units <small>most active first: commits in the last 12 months</small></h2>
+      <h2 id="units-title"><span data-site="units_heading">Units</span> <small>most active first: commits in the last 12 months</small></h2>
       <p class="notice" id="notice" role="status">Contacting units…</p>
       <noscript>
         <p class="notice">The radar and unit cards need JavaScript. Every project is also on <a href="https://github.com/jdlee77?tab=repositories">GitHub</a>.</p>
       </noscript>
       <ol class="units" id="unit-list"></ol>
+    </section>
+
+    <section id="field-kit" aria-labelledby="field-kit-title" hidden>
+      <h2 id="field-kit-title"><span data-site="field_kit_heading">Field Kit</span> <small>other people's projects I recommend</small></h2>
+      <div class="kit" id="kit-lists"></div>
     </section>
   </main>
 

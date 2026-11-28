@@ -1,6 +1,6 @@
-// Renders data/repos.json as Radar blips and Unit cards. Units arrive already in
-// Activity rank order (see scripts/build-data.mjs). All text is set through
-// textContent, never as HTML.
+// Renders data/repos.json as Radar blips, Unit cards and the Field Kit.
+// Everything arrives already in display order (see scripts/build-data.mjs). All
+// text is set through textContent, never as HTML.
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -69,7 +69,22 @@ function actionLink(href, text, name) {
   return element('a', { href }, text, element('span', { class: 'sr-only' }, `: ${name}`));
 }
 
-function card(unit, { id, callsign, status, stats }) {
+function statusBadge(pushedAt) {
+  const status = statusOf(pushedAt);
+  const { label, detail } = STATUS[status];
+  return element('span', { class: 'unit__status', title: detail },
+    element('span', { class: `light light--${status}`, 'aria-hidden': 'true' }),
+    label,
+    element('span', { class: 'sr-only' }, `, ${detail}`));
+}
+
+function statList(...entries) {
+  return element('dl', { class: 'unit__stats' },
+    ...entries.map(([term, value]) =>
+      element('div', {}, element('dt', {}, term), element('dd', {}, value))));
+}
+
+function card(unit, { id, callsign, status, stats, heading = 'h3' }) {
   const titleId = `${id}-title`;
   const emoji = unit.emoji && element('span', { class: 'unit__emoji', 'aria-hidden': 'true' }, unit.emoji);
 
@@ -91,6 +106,12 @@ function card(unit, { id, callsign, status, stats }) {
         ...unit.topics.map((topic) => element('li', {}, topic)))
     : null;
 
+  const note = unit.note
+    ? element('p', { class: 'unit__note' },
+        element('span', { class: 'unit__note-label' }, 'My note'),
+        unit.note)
+    : null;
+
   const links = element('p', { class: 'unit__links' },
     actionLink(unit.url, 'Repo', unit.name),
     actionLink(unit.demo || unit.homepage, 'Demo', unit.name));
@@ -100,34 +121,26 @@ function card(unit, { id, callsign, status, stats }) {
       element('div', { class: 'unit__bar' },
         element('span', { class: 'unit__callsign' }, callsign),
         status),
-      element('h3', { id: titleId }, emoji, unit.name),
+      element(heading, { id: titleId, class: 'unit__title' }, emoji, unit.name),
       screenshot,
       element('p', { class: blurb ? 'unit__blurb' : 'unit__blurb unit__blurb--empty' },
         blurb || 'No description on file.'),
+      note,
       topics,
       stats,
       links));
 }
 
 function repoCard(unit, index) {
-  const status = statusOf(unit.pushed_at);
-  const { label, detail } = STATUS[status];
-
-  const stat = (term, value) => element('div', {}, element('dt', {}, term), element('dd', {}, value));
-  const stats = element('dl', { class: 'unit__stats' },
-    stat('Language', unit.language || 'Not listed'),
-    stat('Last push', lastPush(unit.pushed_at)),
-    stat('Last 12 months', commitText(unit.commits_12mo)));
-
   const number = String(index + 1).padStart(2, '0');
   return card(unit, {
     id: unitId(unit),
     callsign: `Unit-${number}${unit.pinned ? ' · pinned' : ''}`,
-    status: element('span', { class: 'unit__status', title: detail },
-      element('span', { class: `light light--${status}`, 'aria-hidden': 'true' }),
-      label,
-      element('span', { class: 'sr-only' }, `, ${detail}`)),
-    stats,
+    status: statusBadge(unit.pushed_at),
+    stats: statList(
+      ['Language', unit.language || 'Not listed'],
+      ['Last push', lastPush(unit.pushed_at)],
+      ['Last 12 months', commitText(unit.commits_12mo)]),
   });
 }
 
@@ -136,6 +149,38 @@ function manualCard(unit, index) {
     id: `station-${unit.id}`,
     callsign: `Base-${String(index + 1).padStart(2, '0')}`,
   });
+}
+
+/* ---------- Field Kit ---------- */
+
+// A Highlight is someone else's repo, so it names its author and has no Activity.
+function highlightCard(repo) {
+  return card(repo, {
+    id: `kit-${repo.owner}-${repo.name}`,
+    heading: 'h4',
+    callsign: `by ${repo.owner}`,
+    status: statusBadge(repo.pushed_at),
+    stats: statList(
+      ['Language', repo.language || 'Not listed'],
+      ['Last push', lastPush(repo.pushed_at)],
+      ['GitHub stars', (repo.stars ?? 0).toLocaleString('en')]),
+  });
+}
+
+function kitList(list) {
+  const titleId = `list-${list.slug}`;
+  return element('section', { class: 'kit-list', 'aria-labelledby': titleId },
+    element('h3', { id: titleId }, list.name),
+    list.description ? element('p', { class: 'kit-list__intro' }, list.description) : null,
+    element('ul', { class: 'units' }, ...list.repos.map(highlightCard)));
+}
+
+/** Replaces the page's own text wherever projects.yml sets something else. */
+function applySiteText(site = {}) {
+  for (const node of document.querySelectorAll('[data-site]')) {
+    const text = site[node.dataset.site];
+    if (text) node.textContent = text;
+  }
 }
 
 /* ---------- Radar ---------- */
@@ -205,11 +250,14 @@ async function load() {
   try {
     const response = await fetch('data/repos.json', { cache: 'no-cache' });
     if (!response.ok) throw new Error(`data/repos.json: HTTP ${response.status}`);
-    const { units, manual = [] } = await response.json();
+    const { site, units, manual = [], highlights = [] } = await response.json();
 
+    applySiteText(site);
     byId('manual-list').replaceChildren(...manual.map(manualCard));
     byId('station').hidden = manual.length === 0;
     byId('unit-list').replaceChildren(...units.map(repoCard));
+    byId('kit-lists').replaceChildren(...highlights.map(kitList));
+    byId('field-kit').hidden = highlights.length === 0;
     drawRadar(units);
 
     notice.textContent = units.length ? '' : 'No units reporting yet.';
