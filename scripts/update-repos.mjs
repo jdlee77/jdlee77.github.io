@@ -1,15 +1,18 @@
-// Fetches the owner's repos from GitHub, merges projects.yml, and writes
-// data/repos.json. Node 18+, no dependencies.
+// Fetches the owner's repos and star Lists from GitHub, merges projects.yml, and
+// writes data/repos.json. Node 22+, no dependencies.
 //
 //   node scripts/update-repos.mjs
 //
 // Uses GITHUB_TOKEN if it is set (the nightly Action sets it). Without it the
-// GitHub API allows 60 requests an hour: one per repo plus one for the list.
+// GitHub API allows 60 requests an hour (one per repo plus one for the list), and
+// star Lists cannot be read, so the Field Kit repos already in the file are kept.
 // Any failed request aborts the run and leaves data/repos.json untouched.
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { buildData, configWarnings, selectRepos } from './build-data.mjs';
+import { highlightWarnings } from './highlights.mjs';
 import { parseProjectsYaml } from './projects-yml.mjs';
+import { fetchStarLists, graphqlClient } from './star-lists.mjs';
 
 const OWNER = 'jdlee77';
 const API = 'https://api.github.com';
@@ -63,13 +66,14 @@ async function countCommits(name, since) {
 }
 
 const config = parseProjectsYaml(await readFile(new URL('projects.yml', root), 'utf8'));
+const previous = await readFile(outputFile, 'utf8').catch((error) => {
+  if (error.code === 'ENOENT') return '';
+  throw error;
+});
+
 const allRepos = await listRepos();
 const selected = selectRepos(allRepos, config, OWNER);
 if (selected.length === 0) throw new Error('GitHub returned no repos to show; keeping the existing data.');
-
-for (const warning of configWarnings(allRepos, config, OWNER)) {
-  console.log(`Warning: projects.yml ${warning}`);
-}
 
 const yearAgo = new Date();
 yearAgo.setUTCFullYear(yearAgo.getUTCFullYear() - 1);
@@ -79,17 +83,32 @@ for (const repo of selected) {
   repo.commits_12mo = await countCommits(repo.name, since);
 }
 
-const data = buildData({ repos: selected, config, owner: OWNER });
-const next = `${JSON.stringify(data, null, 2)}\n`;
-const previous = await readFile(outputFile, 'utf8').catch((error) => {
-  if (error.code === 'ENOENT') return '';
-  throw error;
-});
+const token = process.env.GITHUB_TOKEN;
+let lists;
+if (token) {
+  lists = await fetchStarLists(OWNER, graphqlClient(token));
+} else {
+  lists = previous ? (JSON.parse(previous).highlights ?? []) : [];
+  console.log('No GITHUB_TOKEN: keeping the Field Kit repos already in data/repos.json.');
+}
 
+const data = buildData({ repos: selected, lists, config, owner: OWNER });
+
+// Field Kit names can only be checked against Lists that were really fetched.
+const warnings = [
+  ...configWarnings(allRepos, config, OWNER),
+  ...(token ? highlightWarnings(lists, data.highlights, config) : []),
+];
+for (const warning of warnings) {
+  console.log(`Warning: projects.yml ${warning}`);
+}
+
+const next = `${JSON.stringify(data, null, 2)}\n`;
 if (previous.replaceAll('\r\n', '\n') === next) {
   console.log(`No change: ${data.units.length} units.`);
 } else {
   await mkdir(new URL('data/', root), { recursive: true });
   await writeFile(outputFile, next);
-  console.log(`Wrote data/repos.json: ${data.units.length} units, ${data.manual.length} manual.`);
+  const highlighted = data.highlights.reduce((count, list) => count + list.repos.length, 0);
+  console.log(`Wrote data/repos.json: ${data.units.length} units, ${highlighted} highlights, ${data.manual.length} manual.`);
 }
