@@ -1,0 +1,33 @@
+# Owner settings for the portfolio. See README.md, "Editing projects.yml".
+# Changes show up after the "Update repo data" workflow next runs.
+#
+# Only a small subset of YAML is read: the four keys below, indented with spaces,
+# with one-line values. Put a value in quotes if it contains ": " or " #".
+
+# Repos that get no card and no radar blip. Hiding wins over pinning.
+hide:
+  - LifelinesPODs
+  - pacesnap_corperate
+
+# Repos shown first, in this order. Write [] for none.
+pin: []
+
+# Optional details per repo: blurb, screenshot, demo, emoji.
+#
+# overrides:
+#   some-repo:
+#     blurb: "One or two sentences that replace the GitHub description."
+#     screenshot: assets/screenshots/some-repo.png
+#     demo: https://example.com
+#     emoji: "📻"
+overrides: {}
+
+# Cards that are not backed by a repo of their own, shown above the ranked cards.
+# Fields: name (required), blurb, url, demo, screenshot, emoji.
+manual:
+  lifeline-dashboard:
+    name: Comms Lifeline Dashboard
+    blurb: "Status board for the Communications community lifeline. Click an icon to cycle it through green, yellow, red and gray. Also installs as an Adobe Connect pod."
+    url: https://github.com/jdlee77/jdlee77.github.io/tree/main/lifeline
+    demo: /lifeline/
+    emoji: "📡"
