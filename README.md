@@ -132,7 +132,7 @@ manual:
 
 ## The update workflow
 
-**Update repo data** runs nightly, whenever you tick the checklist or change `projects.yml` on `main`, and by hand. It fetches your repos, stars and public Lists, keeps the ticked ones and the Go-To, merges `projects.yml`, updates the checklist, commits `data/repos.json` if it changed, and asks GitHub Pages to publish it. Two further jobs then take any pictures that are due (with the Chrome on GitHub's runner, in a job that cannot change the repo), commit them and publish again. It uses the built-in `GITHUB_TOKEN`, so there are no secrets to manage.
+**Update repo data** runs nightly, whenever you tick the checklist or change `projects.yml` on `main`, and by hand. It fetches your repos, stars and public Lists, keeps the ticked ones and the Go-To, merges `projects.yml`, writes your page text into `index.html`, updates the checklist, commits what changed, and asks GitHub Pages to publish it. Two further jobs then take any pictures that are due (with the Chrome on GitHub's runner, in a job that cannot change the repo), commit them and publish again. It uses the built-in `GITHUB_TOKEN`, so there are no secrets to manage.
 
 In **Settings → Actions → General**, actions created by GitHub must be allowed, because the workflow uses two of them.
 

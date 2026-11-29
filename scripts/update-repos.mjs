@@ -1,6 +1,6 @@
 // Fetches the owner's repos, stars and Lists from GitHub, keeps those ticked on
 // the Checklist, picks up the Go-To chosen there, merges projects.yml, and writes
-// data/repos.json. Node 22+, no dependencies.
+// data/repos.json and the page text in index.html. Node 22+, no dependencies.
 //
 //   node scripts/update-repos.mjs
 //
@@ -18,6 +18,7 @@ import {
 } from './checklist.mjs';
 import { goToCandidates, resolveGoTo } from './go-to.mjs';
 import { highlightWarnings } from './highlights.mjs';
+import { withPageText } from './page-text.mjs';
 import { parseProjectsYaml } from './projects-yml.mjs';
 import { fetchStarLists, graphqlClient } from './star-lists.mjs';
 
@@ -157,6 +158,14 @@ const warnings = [
 ];
 for (const warning of warnings) {
   console.log(`Warning: projects.yml ${warning}`);
+}
+
+const pageFile = new URL('index.html', root);
+const page = await readFile(pageFile, 'utf8');
+const written = withPageText(page, data.site);
+if (written !== page) {
+  await writeFile(pageFile, written);
+  console.log('Wrote the page text into index.html.');
 }
 
 const next = `${JSON.stringify(data, null, 2)}\n`;
