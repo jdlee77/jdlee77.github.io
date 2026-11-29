@@ -12,7 +12,7 @@ export const repoKey = (repo) => `${repo.owner}/${repo.name}`.toLowerCase();
 
 // The heading of the section where one repo is ticked as the Go-To.
 const GO_TO = 'Go-To';
-const GO_TO_HELP = 'Separate from the lists below: tick one repo to show it under the radar as your Go-To. Ticking another switches to it, and unticking it shows none. If you tick several at once, the first of them here wins.';
+const GO_TO_HELP = 'Separate from the lists below: tick one repo to show it near the top of the page as your Go-To. Ticking another switches to it, and unticking it shows none. If you tick several at once, the first of them here wins.';
 
 const INTRO = [
   MARKER,

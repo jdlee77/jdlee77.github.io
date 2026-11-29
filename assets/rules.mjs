@@ -1,8 +1,71 @@
-// Pure rules for the Gallery, shared by the page and the picture capture script
-// (scripts/capture-previews.mjs). The vocabulary (Demo, Preview, Highlight) is
-// defined in CONTEXT.md.
+// Pure rules for the page; the picture capture script
+// (scripts/capture-previews.mjs) shares some. The vocabulary (Demo, Preview,
+// Status light) is defined in CONTEXT.md.
 
+const DAY = 24 * 60 * 60 * 1000;
 const time = (iso) => Date.parse(iso) || 0; // a missing date sorts as oldest
+
+/** The date, or null if it is missing or unreadable, so bad data cannot stop a render. */
+export function parseDate(iso) {
+  const date = new Date(typeof iso === 'string' ? iso : NaN);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+const relativeFormat = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+
+/** "today", "3 days ago", "2 months ago". */
+export function relativeTime(date, now = new Date()) {
+  const days = Math.max(0, Math.floor((now - date) / DAY));
+  if (days < 30) return relativeFormat.format(-days, 'day');
+  if (days < 365) return relativeFormat.format(-Math.floor(days / 30.44), 'month');
+  return relativeFormat.format(-Math.floor(days / 365), 'year');
+}
+
+const STATUS_NAMES = { green: 'Active', yellow: 'Standby', gray: 'Dormant' };
+
+/** The colour of a Status light. */
+export function statusOf(pushedAt, now = new Date()) {
+  const pushed = parseDate(pushedAt);
+  if (!pushed) return 'gray';
+  if (now - pushed <= 30 * DAY) return 'green';
+  const yearAgo = new Date(now);
+  yearAgo.setFullYear(yearAgo.getFullYear() - 1);
+  return pushed >= yearAgo ? 'yellow' : 'gray';
+}
+
+/** What a Status light says: "Active · pushed 3 days ago". */
+export function lightLabel(pushedAt, now = new Date()) {
+  const pushed = parseDate(pushedAt);
+  const when = pushed ? `pushed ${relativeTime(pushed, now)}` : 'push date unknown';
+  return `${STATUS_NAMES[statusOf(pushedAt, now)]} · ${when}`;
+}
+
+/** "1 commit", "1,204 commits". */
+export const countText = (count, noun) => `${count.toLocaleString('en')} ${noun}${count === 1 ? '' : 's'}`;
+
+/** The line under the headline. Manual Units count as projects. */
+export function statsLine(units, manualCount = 0) {
+  const projects = units.length + manualCount;
+  const commits = units.reduce((sum, unit) => sum + (unit.commits_12mo || 0), 0);
+  const languages = new Set(units.map((unit) => unit.language).filter(Boolean)).size;
+  return [
+    projects && countText(projects, 'project'),
+    commits && `${countText(commits, 'commit')} in the last 12 months`,
+    languages && countText(languages, 'language'),
+  ].filter(Boolean).join(' · ');
+}
+
+/**
+ * The tile wall: columns of the same items, each starting further along and
+ * repeated, in whole sets, until it has at least `minTiles`.
+ */
+export function wallColumns(items, columnCount, minTiles) {
+  if (!items.length) return [];
+  const length = Math.ceil(minTiles / items.length) * items.length;
+  const shift = Math.max(1, Math.round(items.length / columnCount));
+  return Array.from({ length: columnCount }, (_, column) =>
+    Array.from({ length }, (__, at) => items[(column * shift + at) % items.length]));
+}
 
 /** The key of a repo in data/previews.json. */
 export const previewKey = (owner, name) => `${owner}/${name}`.toLowerCase();

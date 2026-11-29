@@ -7,71 +7,53 @@
   <meta name="description" content="I build field-ready tech: mesh radios, emergency dashboards, and tools for the people who run toward trouble.">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0e0f11">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230e0f11' stroke='%2352f29a' stroke-width='2'/%3E%3Cpath d='M16 16V2a14 14 0 0 1 12 7z' fill='%2352f29a' opacity='.6'/%3E%3Ccircle cx='10' cy='20' r='3' fill='%2352f29a'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e0f11'/%3E%3Cg fill='%23f3f3f4'%3E%3Crect x='6' y='8' width='9' height='7' rx='1.5'/%3E%3Crect x='17' y='8' width='9' height='7' rx='1.5' opacity='.5'/%3E%3Crect x='6' y='17' width='9' height='7' rx='1.5' opacity='.5'/%3E%3Crect x='17' y='17' width='9' height='7' rx='1.5'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="preload" href="assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/portfolio.css">
   <script src="assets/portfolio.js" type="module"></script>
-  <noscript><style>.radar-panel, #notice { display: none; }</style></noscript>
+  <noscript><style>.wall, .wall-toggle, .stats, #notice { display: none; } .hero { min-height: 0; } .hero::before { display: none; } .hero__intro { padding-block: 3rem; }</style></noscript>
 </head>
 <body>
   <a class="skip-link" href="#units">Skip to projects</a>
 
-  <header class="hero">
+  <header class="hero" id="hero">
     <div class="hero__intro">
-      <p class="eyebrow">Station online // Mission control</p>
       <h1>Jon Lee</h1>
-      <p class="handle"><a href="https://github.com/jdlee77">jdlee77<span class="sr-only"> on GitHub</span></a></p>
       <p class="tagline" data-site="tagline">I build field-ready tech: mesh radios, emergency dashboards, and tools for the people who run toward trouble.</p>
-      <ul class="legend" aria-label="Status lights">
-        <li><span class="light light--green" aria-hidden="true"></span> Active: pushed in the last 30 days</li>
-        <li><span class="light light--yellow" aria-hidden="true"></span> Standby: pushed in the last 12 months</li>
-        <li><span class="light light--gray" aria-hidden="true"></span> Dormant: older</li>
-      </ul>
+      <p class="stats" id="stats"></p>
+      <p class="hero__actions">
+        <a class="button button--primary" href="#units">Browse projects</a>
+        <a class="button" href="https://github.com/jdlee77">GitHub</a>
+      </p>
     </div>
-
-    <section class="radar-panel" aria-labelledby="radar-title">
-      <h2 id="radar-title" class="eyebrow">Radar // closer in means more active</h2>
-      <div class="radar" id="radar">
-        <svg class="radar__grid" viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">
-          <circle r="99"/>
-          <circle r="75"/>
-          <circle r="50"/>
-          <circle r="25"/>
-          <path d="M-99 0H99M0-99V99M-70-70L70 70M-70 70L70-70"/>
-        </svg>
-        <div class="radar__sweep" aria-hidden="true"></div>
-        <ul class="radar__blips" id="blips"></ul>
-      </div>
-      <p class="radar__readout" id="readout" aria-hidden="true">Select a blip to open its repo</p>
-      <button type="button" class="radar__toggle" id="sweep-toggle" aria-pressed="false">Pause sweep</button>
-
-      <section class="go-to" id="go-to" aria-labelledby="go-to-title" hidden>
-        <h2 id="go-to-title" class="eyebrow" data-site="go_to_heading">Go-To // what I'm reaching for right now</h2>
-        <div class="go-to__body" id="go-to-body"></div>
-      </section>
-    </section>
+    <!-- Pictures of the projects, drifting. The grid below lists the same projects. -->
+    <div class="wall" id="wall"></div>
+    <button type="button" class="wall-toggle" id="wall-toggle" aria-pressed="false" hidden>Pause motion</button>
   </header>
 
+  <aside class="go-to" id="go-to" aria-labelledby="go-to-title" hidden>
+    <div class="go-to__body" id="go-to-body">
+      <h2 id="go-to-title" data-site="go_to_heading">Currently reaching for</h2>
+    </div>
+  </aside>
+
   <main>
-    <section id="station" aria-labelledby="station-title" hidden>
-      <h2 id="station-title"><span data-site="station_heading">On station</span> <small>live on this site</small></h2>
-      <ul class="units units--manual" id="manual-list"></ul>
+    <section id="station" class="station" aria-labelledby="station-title" hidden>
+      <h2 id="station-title" class="section-title" data-site="station_heading">Live on this site</h2>
+      <ul class="units" id="manual-list"></ul>
     </section>
 
-    <section id="units" class="gallery" aria-labelledby="units-title" tabindex="-1">
-      <div class="gallery__hero">
-        <h2 id="units-title">Gallery <span>Things I have built.</span></h2>
-        <p>My repos, and other people's projects I recommend. A picture shows the live demo where there is one, and the repo page where there is not.</p>
-      </div>
-      <p class="notice" id="notice" role="status">Contacting units…</p>
+    <section id="units" class="projects" aria-labelledby="units-title" tabindex="-1">
+      <h2 id="units-title" class="section-title" data-site="units_heading">Projects</h2>
+      <p class="notice" id="notice" role="status">Loading projects…</p>
       <noscript>
-        <p class="notice">The radar and the gallery need JavaScript. Every project is also on <a href="https://github.com/jdlee77?tab=repositories">GitHub</a>.</p>
+        <p class="notice">The project list needs JavaScript. Every project is also on <a href="https://github.com/jdlee77?tab=repositories">GitHub</a>.</p>
       </noscript>
 
       <div id="gallery-body" hidden>
         <div class="tabs tabs--big" id="collection" role="group" aria-label="Collection">
-          <button type="button" data-tab="mine" data-site="units_heading" aria-pressed="true">My repos</button>
-          <button type="button" data-tab="kit" data-site="field_kit_heading" aria-pressed="false">Field Kit</button>
+          <button type="button" data-tab="mine" data-site="units_heading" aria-pressed="true">Projects</button>
+          <button type="button" data-tab="kit" data-site="field_kit_heading" aria-pressed="false">Worth a look</button>
         </div>
         <div class="gallery__bar">
           <div class="tabs" id="show" role="group" aria-label="Show">
@@ -96,10 +78,10 @@
 
   <dialog class="viewer" id="viewer" aria-labelledby="viewer-title">
     <div class="viewer__top">
+      <p id="viewer-count" role="status"></p>
+      <button type="button" class="button" id="viewer-close">Close <span class="viewer__key" aria-hidden="true">· Esc</span></button>
       <button type="button" class="button" id="viewer-previous" aria-label="Previous repo">←</button>
       <button type="button" class="button" id="viewer-next" aria-label="Next repo">→</button>
-      <p id="viewer-count" role="status"></p>
-      <button type="button" class="button viewer__close" id="viewer-close">Close <span aria-hidden="true">×</span></button>
     </div>
     <div class="viewer__body" id="viewer-body"></div>
   </dialog>

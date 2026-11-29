@@ -1,19 +1,13 @@
-// Renders data/repos.json as Radar blips, the Go-To and the Gallery of Unit and
-// Highlight cards, with the Previews listed in data/previews.json. Everything
+// Renders data/repos.json as the tile wall, the Go-To band and the grid of Unit
+// and Highlight cards, with the Previews listed in data/previews.json. Everything
 // arrives already in display order (see scripts/build-data.mjs). All text is set
 // as text, never as HTML.
 
-import { demoUrl, filterRepos, previewKey, sortRepos } from './rules.mjs';
+import {
+  countText, demoUrl, filterRepos, lightLabel, parseDate, previewKey, relativeTime,
+  sortRepos, statsLine, statusOf, wallColumns,
+} from './rules.mjs';
 
-const DAY = 24 * 60 * 60 * 1000;
-
-const STATUS = {
-  green: { label: 'Active', detail: 'pushed in the last 30 days' },
-  yellow: { label: 'Standby', detail: 'pushed in the last 12 months' },
-  gray: { label: 'Dormant', detail: 'no push in the last 12 months' },
-};
-
-const relativeFormat = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
 const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium' });
 const byId = (id) => document.getElementById(id);
 
@@ -34,29 +28,7 @@ function safeUrl(value) {
   }
 }
 
-/** The date, or null if it is missing or unreadable, so bad data cannot stop a render. */
-function parseDate(iso) {
-  const date = new Date(typeof iso === 'string' ? iso : NaN);
-  return Number.isNaN(date.getTime()) ? null : date;
-}
-
-function statusOf(pushedAt, now = new Date()) {
-  const pushed = parseDate(pushedAt);
-  if (!pushed) return 'gray';
-  if (now - pushed <= 30 * DAY) return 'green';
-  const yearAgo = new Date(now);
-  yearAgo.setFullYear(yearAgo.getFullYear() - 1);
-  return pushed >= yearAgo ? 'yellow' : 'gray';
-}
-
-function relativeTime(date, now = Date.now()) {
-  const days = Math.max(0, Math.floor((now - date) / DAY));
-  if (days < 30) return relativeFormat.format(-days, 'day');
-  if (days < 365) return relativeFormat.format(-Math.floor(days / 30.44), 'month');
-  return relativeFormat.format(-Math.floor(days / 365), 'year');
-}
-
-const commitText = (count) => `${count.toLocaleString('en')} ${count === 1 ? 'commit' : 'commits'}`;
+const commitText = (count) => countText(count, 'commit');
 const unitId = (unit) => `unit-${unit.name}`;
 
 function lastPush(iso) {
@@ -77,14 +49,8 @@ const noteOf = (repo) => (repo.note
 
 const emojiOf = (repo) => repo.emoji && element('span', { class: 'unit__emoji', 'aria-hidden': 'true' }, repo.emoji);
 
-function statusBadge(pushedAt) {
-  const status = statusOf(pushedAt);
-  const { label, detail } = STATUS[status];
-  return element('span', { class: 'unit__status', title: detail },
-    element('span', { class: `light light--${status}`, 'aria-hidden': 'true' }),
-    label,
-    element('span', { class: 'sr-only' }, `, ${detail}`));
-}
+const light = (pushedAt) =>
+  element('span', { class: `light light--${statusOf(pushedAt)}`, 'aria-hidden': 'true' });
 
 function statList(...entries) {
   return element('dl', { class: 'unit__stats' },
@@ -99,7 +65,7 @@ function actionLink(href, text, name) {
   return element('a', { href }, text, element('span', { class: 'sr-only' }, `: ${name}`));
 }
 
-function manualCard(unit, index) {
+function manualCard(unit) {
   const id = `station-${unit.id}`;
   const titleId = `${id}-title`;
 
@@ -111,11 +77,10 @@ function manualCard(unit, index) {
 
   return element('li', {},
     element('article', { class: 'unit', id, tabindex: '-1', 'aria-labelledby': titleId },
-      element('div', { class: 'unit__bar' }, `Base-${String(index + 1).padStart(2, '0')}`),
       element('h3', { id: titleId, class: 'unit__title' }, emojiOf(unit), unit.name),
       screenshot,
       element('p', { class: unit.blurb ? 'unit__blurb' : 'unit__blurb unit__blurb--empty' },
-        unit.blurb || 'No description on file.'),
+        unit.blurb || 'No description.'),
       noteOf(unit),
       element('p', { class: 'unit__links' },
         actionLink(unit.url, 'Repo', unit.name),
@@ -124,14 +89,14 @@ function manualCard(unit, index) {
 
 /* ---------- Go-To ---------- */
 
-/** "Nov 28", with the year once it is no longer this one. */
+/** "since Nov 28", with the year once it is no longer this one. */
 function sinceDate(iso) {
   const date = parseDate(iso);
   if (!date) return null;
   const year = date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric';
   const text = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year }).format(date);
   return element('p', { class: 'go-to__since' },
-    'Go-To since ',
+    'since ',
     element('time', { datetime: iso, title: dateFormat.format(date) }, text));
 }
 
@@ -140,20 +105,14 @@ function showGoTo(repo) {
   byId('go-to').hidden = !repo;
   if (!repo) return;
   const name = `${repo.owner}/${repo.name}`;
-  byId('go-to-body').replaceChildren(...[
-    element('h3', { class: 'go-to__name' },
-      safeUrl(repo.url) ? element('a', { href: repo.url }, name) : name),
-    element('p', { class: repo.description ? 'unit__blurb' : 'unit__blurb unit__blurb--empty' },
-      repo.description || 'No description on file.'),
+  byId('go-to-body').append(...[
+    element('p', { class: 'go-to__name' }, name),
     noteOf(repo),
-    element('div', { class: 'go-to__stats' },
-      element('span', {}, element('span', { class: 'sr-only' }, 'Language: '), repo.language || 'Language not listed'),
-      element('span', {},
-        element('span', { 'aria-hidden': 'true' }, '★ '),
-        element('span', { class: 'sr-only' }, 'GitHub stars: '),
-        (repo.stars ?? 0).toLocaleString('en')),
-      statusBadge(repo.pushed_at)),
     sinceDate(repo.since),
+    safeUrl(repo.url)
+      ? element('a', { class: 'go-to__link', href: repo.url },
+          'View on GitHub', element('span', { class: 'sr-only' }, `: ${name}`))
+      : null,
   ].filter(Boolean));
 }
 
@@ -183,7 +142,7 @@ const ORDER_TEXT = {
 };
 
 const cardId = (repo) => (repo.own ? unitId(repo) : `kit-${repo.owner}-${repo.name}`);
-const blurbOf = (repo) => repo.blurb || repo.description || 'No description on file.';
+const blurbOf = (repo) => repo.blurb || repo.description || 'No description.';
 
 /** The picture to show: the owner's own screenshot, else the Preview, if any. */
 function pictureOf(repo) {
@@ -214,15 +173,14 @@ function measureOf(repo) {
     (repo.stars ?? 0).toLocaleString('en'));
 }
 
+// Above the card's button, so that its tooltip can be read.
 function lightOf(repo) {
-  const status = statusOf(repo.pushed_at);
-  const { label, detail } = STATUS[status];
-  return element('span', { class: 'card__light', title: `${label}: ${detail}` },
-    element('span', { class: `light light--${status}`, 'aria-hidden': 'true' }),
-    element('span', { class: 'sr-only' }, `${label}, ${detail}. `));
+  const label = lightLabel(repo.pushed_at);
+  return element('span', { class: 'card__light', role: 'img', 'aria-label': label, title: label },
+    light(repo.pushed_at));
 }
 
-// The card shows the picture; selecting it opens the viewer.
+// The card shows the picture; selecting it opens the lightbox.
 function galleryCard(repo, queue, heading) {
   const id = cardId(repo);
   const titleId = `${id}-title`;
@@ -239,7 +197,9 @@ function galleryCard(repo, queue, heading) {
 
   const open = element('button', { type: 'button', class: 'card__open', 'aria-haspopup': 'dialog' },
     emojiOf(repo), repo.name);
-  open.addEventListener('click', () => openViewer(queue, repo));
+  open.addEventListener('click', () => openViewer(queue, repo, open));
+  const status = lightOf(repo);
+  status.addEventListener('click', () => openViewer(queue, repo, open));
 
   const who = repo.own
     ? [repo.language || 'Language not listed', repo.pinned && 'Pinned'].filter(Boolean).join(' · ')
@@ -255,7 +215,7 @@ function galleryCard(repo, queue, heading) {
         element('div', { class: 'card__who' },
           element(heading, { id: titleId, class: 'card__title' }, open),
           element('p', { class: 'card__sub' }, who)),
-        element('p', { class: 'card__count' }, lightOf(repo), measureOf(repo))),
+        element('p', { class: 'card__count' }, status, measureOf(repo))),
       noteOf(repo)));
 }
 
@@ -294,7 +254,7 @@ function renderGallery() {
   }
 
   const empty = byId('empty');
-  empty.textContent = all.length ? 'No matches here right now.' : 'No units reporting yet.';
+  empty.textContent = all.length ? 'No matching repos.' : 'No projects to show yet.';
   empty.hidden = shown.length > 0;
   byId('results').textContent = `${shown.length} ${shown.length === 1 ? 'repo' : 'repos'} shown`;
 }
@@ -332,12 +292,81 @@ byId('units').addEventListener('keydown', (event) => {
   byId('search').focus();
 });
 
-/* ---------- Viewer: one repo up close ---------- */
+/* ---------- Tile wall ---------- */
+
+const WALL_COLUMNS = 7; // narrower screens show fewer (portfolio.css)
+const TILES_PER_SET = 8; // enough to fill a column from top to bottom
+const SECONDS_PER_TILE = 8; // columns differ a little, so they never march in step
+
+// A tile is a copy of a card below. The first of each can be reached by keyboard
+// and is named; the others are hidden from assistive technology.
+function wallTile(repo, copy) {
+  const tile = element('button', {
+    type: 'button',
+    class: 'tile',
+    ...(copy
+      ? { tabindex: '-1', 'aria-hidden': 'true' }
+      : { 'aria-label': repo.name, 'aria-haspopup': 'dialog' }),
+  });
+  const img = image({ src: pictureOf(repo).src, alt: '', width: '960', height: '600', draggable: 'false' });
+  img.addEventListener('error', () => {
+    img.remove();
+    tile.classList.add('tile--blank');
+  });
+  tile.append(img, element('span', { class: 'tile__name', 'aria-hidden': 'true' }, repo.name));
+  tile.addEventListener('click', () => openViewer(collections.mine, repo, tile));
+  return tile;
+}
+
+// Each column is two identical sets, so that sliding by one set loops unseen.
+// The second set of the first column holds the named tiles: portfolio.css puts
+// that column where the headline never covers it, and a whole set stands above.
+function buildWall() {
+  const pictured = collections.mine.filter(pictureOf);
+  const columns = wallColumns(pictured, WALL_COLUMNS, TILES_PER_SET);
+
+  const stage = element('div', { class: 'wall__stage' }, ...columns.map((repos, column) => {
+    const set = (named) => element('div', { class: 'wall__set' },
+      ...repos.map((repo, at) => wallTile(repo, !(named && repos.indexOf(repo) === at))));
+    const track = element('div', { class: 'wall__track' }, set(false), set(column === 0));
+    track.style.animationDuration = `${repos.length * (SECONDS_PER_TILE + (column % 3))}s`;
+    return element('div', { class: 'wall__column' }, track);
+  }));
+  byId('wall').replaceChildren(...(columns.length ? [stage] : []));
+
+  byId('hero').classList.toggle('hero--bare', columns.length === 0);
+  byId('wall-toggle').hidden = columns.length === 0;
+}
+
+// A tile reached by keyboard may have drifted out of sight, so its column, which
+// is paused while the wall has the focus, is shifted to bring it to the middle.
+byId('wall').addEventListener('focusin', (event) => {
+  const tile = event.target;
+  if (!tile.matches(':focus-visible')) return;
+  const wall = byId('wall').getBoundingClientRect();
+  const box = tile.getBoundingClientRect();
+  const shift = wall.top + (wall.height - box.height) / 2 - box.top;
+  tile.closest('.wall__track').style.translate = `0 ${shift}px`;
+  // The browser has already scrolled to where the tile was.
+  tile.scrollIntoView({ block: 'center', behavior: 'instant' });
+});
+byId('wall').addEventListener('focusout', (event) => {
+  event.target.closest('.wall__track').style.translate = '';
+});
+
+byId('wall-toggle').addEventListener('click', (event) => {
+  const paused = byId('hero').classList.toggle('hero--paused');
+  event.currentTarget.setAttribute('aria-pressed', String(paused));
+});
+
+/* ---------- Lightbox: one repo up close ---------- */
 
 const viewer = byId('viewer');
 let viewing = { queue: [], at: 0 };
+let opener = null;
 
-function openViewer(queue, repo) {
+function openViewer(queue, repo, from) {
+  opener = from;
   viewing = { queue, at: Math.max(0, queue.indexOf(repo)) };
   drawViewer();
   viewer.showModal();
@@ -366,11 +395,14 @@ function drawViewer() {
   const demo = safeUrl(demoUrl(repo));
   const picture = pictureOf(repo);
 
-  let shot = null;
+  const shot = element('div', { class: 'viewer__shot' });
+  const noPicture = () => shot.replaceChildren(element('p', {}, 'No picture yet'));
   if (picture) {
     const img = image({ src: picture.src, alt: picture.alt, width: '960', height: '600' });
-    shot = element('div', { class: 'viewer__shot' }, img);
-    img.addEventListener('error', () => img.parentNode.remove());
+    img.addEventListener('error', noPicture);
+    shot.append(img);
+  } else {
+    noPicture();
   }
   const topics = repo.topics?.length
     ? element('ul', { class: 'unit__topics', 'aria-label': 'Topics' },
@@ -384,25 +416,28 @@ function drawViewer() {
   byId('viewer-next').disabled = queue.length < 2;
 
   byId('viewer-body').replaceChildren(...[
-    element('h3', { id: 'viewer-title' }, emojiOf(repo), repo.name),
+    shot,
+    element('div', { class: 'viewer__head' },
+      element('h2', { id: 'viewer-title' }, emojiOf(repo), repo.name),
+      element('p', { class: 'viewer__actions' },
+        viewerLink(demo, 'Open demo', true),
+        viewerLink(repo.url, 'View on GitHub', !demo))),
     element('p', { class: 'viewer__blurb' }, blurbOf(repo)),
-    element('div', { class: 'viewer__who' },
+    repo.own ? null : element('div', { class: 'viewer__who' },
       avatarOf(repo),
-      element('span', {}, repo.own ? repo.owner : `by ${repo.owner}`),
-      statusBadge(repo.pushed_at),
-      repo.pinned ? element('span', {}, 'Pinned') : null),
-    element('p', { class: 'viewer__actions' },
-      viewerLink(demo, 'Open demo', true),
-      viewerLink(repo.url, 'View on GitHub', !demo)),
+      element('span', {}, `by ${repo.owner}`)),
     noteOf(repo),
     topics,
     statList(
+      ['Status', element('span', { class: 'viewer__status' }, light(repo.pushed_at), lightLabel(repo.pushed_at))],
       ['Language', repo.language || 'Not listed'],
-      ['Last push', lastPush(repo.pushed_at)],
-      ...(repo.own
-        ? [['Last 12 months', commitText(repo.commits_12mo)]]
-        : [['GitHub stars', (repo.stars ?? 0).toLocaleString('en')], ['List', repo.list]])),
-    shot,
+      ['GitHub stars', element('span', {},
+        element('span', { 'aria-hidden': 'true' }, '★ '),
+        (repo.stars ?? 0).toLocaleString('en'))],
+      repo.own
+        ? ['Activity', `${commitText(repo.commits_12mo)} in the last 12 months`]
+        : ['List', repo.list],
+      ['Last push', lastPush(repo.pushed_at)]),
   ].filter(Boolean));
 }
 
@@ -411,6 +446,18 @@ byId('viewer-next').addEventListener('click', () => step(1));
 byId('viewer-close').addEventListener('click', () => viewer.close());
 // A click outside the panel lands on the dialog itself.
 viewer.addEventListener('click', (event) => { if (event.target === viewer) viewer.close(); });
+viewer.addEventListener('close', () => {
+  if (opener?.isConnected) opener.focus({ preventScroll: true });
+});
+// Tab stays among the lightbox's own controls.
+viewer.addEventListener('keydown', (event) => {
+  if (event.key !== 'Tab') return;
+  const controls = [...viewer.querySelectorAll('button:not(:disabled), a[href]')];
+  const edge = event.shiftKey ? controls[0] : controls.at(-1);
+  if (document.activeElement !== edge && controls.includes(document.activeElement)) return;
+  event.preventDefault();
+  (event.shiftKey ? controls.at(-1) : controls[0]).focus();
+});
 viewer.addEventListener('keydown', (event) => {
   const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
   if (!by || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
@@ -425,71 +472,6 @@ function applySiteText(site = {}) {
     if (text) node.textContent = text;
   }
 }
-
-/* ---------- Radar ---------- */
-
-// Distances are fractions of the radar's radius.
-const OUTER = 0.9;
-const INNER = 0.14;
-const SPACING = 0.17;
-const GOLDEN_ANGLE = 137.508;
-
-/** More Activity means closer to the center; angles only keep blips apart. */
-function placeBlips(units) {
-  const most = Math.max(0, ...units.map((unit) => unit.commits_12mo));
-  const placed = [];
-  return units.map((unit, index) => {
-    const share = most ? Math.log1p(unit.commits_12mo) / Math.log1p(most) : 0;
-    const radius = OUTER - share * (OUTER - INNER);
-    let best;
-    // Try the golden angle first, then step around the ring to the clearest spot.
-    for (let step = 0; step < 36; step += 1) {
-      const angle = ((index * GOLDEN_ANGLE + 40 + step * 10) * Math.PI) / 180;
-      const point = { x: radius * Math.cos(angle), y: radius * Math.sin(angle) };
-      point.gap = Math.min(Infinity, ...placed.map((p) => Math.hypot(p.x - point.x, p.y - point.y)));
-      if (!best || point.gap > best.gap) best = point;
-      if (best.gap >= SPACING) break;
-    }
-    placed.push(best);
-    return best;
-  });
-}
-
-function drawRadar(units) {
-  const readout = byId('readout');
-  const idle = readout.textContent;
-  const points = placeBlips(units);
-
-  byId('blips').replaceChildren(...units.map((unit, index) => {
-    const status = statusOf(unit.pushed_at);
-    const summary = `${unit.name}: ${commitText(unit.commits_12mo)} in the last 12 months`;
-    const blip = element('a', {
-      class: `blip blip--${status}`,
-      href: `#${unitId(unit)}`,
-      'aria-label': `${summary}, ${STATUS[status].label.toLowerCase()}`,
-      title: summary,
-    });
-    blip.style.left = `${50 + points[index].x * 50}%`;
-    blip.style.top = `${50 + points[index].y * 50}%`;
-    blip.addEventListener('click', (event) => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      openViewer(units, unit);
-    });
-    for (const type of ['pointerenter', 'focus']) {
-      blip.addEventListener(type, () => { readout.textContent = summary; });
-    }
-    for (const type of ['pointerleave', 'blur']) {
-      blip.addEventListener(type, () => { readout.textContent = idle; });
-    }
-    return element('li', {}, blip);
-  }));
-}
-
-byId('sweep-toggle').addEventListener('click', (event) => {
-  const paused = byId('radar').classList.toggle('radar--paused');
-  event.currentTarget.setAttribute('aria-pressed', String(paused));
-});
 
 /* ---------- Load ---------- */
 
@@ -527,17 +509,20 @@ async function load() {
     byId('manual-list').replaceChildren(...manual.map(manualCard));
     byId('station').hidden = manual.length === 0;
     byId('collection').hidden = highlights.length === 0;
+    // With both collections, their tabs are the visible headings.
+    byId('units-title').classList.toggle('sr-only', highlights.length > 0);
+    byId('stats').textContent = statsLine(collections.mine, manual.length);
     // A link to a Field Kit card opens that collection.
     const wantsKit = /^#(kit-|field-kit$)/.test(location.hash);
     chooseTab(wantsKit && highlights.length ? 'kit' : 'mine');
     byId('gallery-body').hidden = false;
-    drawRadar(collections.mine);
+    buildWall();
     notice.hidden = true;
 
     // A link straight to a card arrives before the card exists, so go there now.
     // Setting the hash again also applies the :target highlight.
     if (location.hash) {
-      // The Field Kit had its own section; old links to it lead to the Gallery.
+      // The Field Kit had its own section; old links to it lead to the grid.
       const hash = location.hash === '#field-kit' ? '#units' : location.hash;
       history.replaceState(null, '', location.pathname + location.search);
       location.replace(hash);
@@ -545,7 +530,8 @@ async function load() {
   } catch (error) {
     console.error(error);
     const link = element('a', { href: 'https://github.com/jdlee77?tab=repositories' }, 'GitHub');
-    notice.replaceChildren('Lost contact with the unit data. See the projects on ', link, '.');
+    notice.replaceChildren('The projects could not be loaded. See them on ', link, '.');
+    byId('hero').classList.add('hero--bare');
   }
 }
 
