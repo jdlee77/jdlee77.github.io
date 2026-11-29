@@ -18,9 +18,9 @@
 :root {
   color-scheme: dark;
   --bg: #0e0f11;
-  --panel: #131416;
+  --panel: #141518;
   --raised: #1b1d21;
-  --line: #1f2125;
+  --line: #25272c;
   --line-strong: #3a3d43;
   --edge: #666a72; /* outlines of form controls, 3:1 on the background */
   --text: #f3f3f4;
@@ -319,7 +319,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; paddin
   box-shadow: 0 0 0 1px var(--line);
   scroll-margin-block: 1.5rem;
 }
-.card:hover { box-shadow: 0 0 0 1px var(--line-strong), 0 30px 60px -30px rgb(0 0 0 / 0.8); }
+.card:hover { box-shadow: 0 0 0 1px #4a4e55, 0 30px 60px -30px rgb(0 0 0 / 0.8); }
 .card:target { box-shadow: 0 0 0 2px var(--amber); }
 .card__open { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
 .card__open::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 14px; }
