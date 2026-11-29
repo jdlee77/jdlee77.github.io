@@ -104,7 +104,7 @@ h1 { font-size: clamp(3rem, 11vw, 6rem); font-weight: 560; line-height: 1; lette
 
 /* Tilted columns of pictures. The stage is larger than the wall, so that the
    tilt shows no empty corners. */
-.wall { --gap: 0.625rem; position: relative; height: 26rem; overflow: clip; }
+.wall { --gap: 0.625rem; position: relative; height: clamp(13rem, 58vw, 22rem); overflow: clip; }
 .wall__stage { position: absolute; inset: -12% -6%; display: flex; flex-direction: row-reverse; gap: var(--gap); transform: rotate(4deg); }
 .wall__column { flex: 1; order: 3; min-width: 0; }
 /* The first column, which holds the keyboard's tiles, stands second from the right. */
@@ -409,6 +409,7 @@ footer { padding-block: 1.5rem 2.5rem; border-top: 1px solid var(--line); font-s
   .go-to { width: 24rem; }
 }
 @media (max-width: 37.5rem) {
+  .hero__intro { padding: 2.25rem 1rem 1.5rem; }
   .grid { grid-template-columns: minmax(0, 1fr); }
   .gallery__tools { flex-wrap: wrap; width: 100%; }
   .search { flex: 1 1 11rem; width: auto; min-width: 0; }
