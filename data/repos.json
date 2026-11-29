@@ -1,7 +1,7 @@
 {
   "owner": "jdlee77",
   "site": {
-    "tagline": "I build things",
+    "tagline": "I build field-ready tech: mesh radios, emergency dashboards and tools for the people who run toward trouble.",
     "go_to_heading": "Currently my go-to repo",
     "units_heading": "My Projects",
     "field_kit_heading": "Worth a look"
@@ -17,6 +17,18 @@
     "since": "2026-11-29T04:21:39.479Z"
   },
   "units": [
+    {
+      "name": "BuzzIt",
+      "url": "https://github.com/jdlee77/BuzzIt",
+      "description": "Digital buzzer for game",
+      "topics": [],
+      "language": "Vue",
+      "stars": 0,
+      "pushed_at": "2026-11-29T19:50:27Z",
+      "commits_12mo": 125,
+      "homepage": "",
+      "pinned": false
+    },
     {
       "name": "pacesnap",
       "url": "https://github.com/jdlee77/pacesnap",
@@ -173,7 +185,7 @@
           "description": "Skills for Real Engineers. Straight from my .agents directory.",
           "language": "Shell",
           "homepage": "https://aihero.dev/skills",
-          "stars": 335385,
+          "stars": 335451,
           "pushed_at": "2026-11-29T14:40:08Z"
         },
         {
