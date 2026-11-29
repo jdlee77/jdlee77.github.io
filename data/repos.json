@@ -15,7 +15,7 @@
     {
       "name": "pacesnap",
       "url": "https://github.com/jdlee77/pacesnap",
-      "description": "",
+      "description": "PACEsnap is a tool to assist you in creating a PACE Plan for communications in a degraded or denied environment. ",
       "topics": [],
       "language": "CSS",
       "stars": 0,
@@ -28,7 +28,7 @@
     {
       "name": "Voice-Auth",
       "url": "https://github.com/jdlee77/Voice-Auth",
-      "description": "",
+      "description": "A tool to create printed challenge and response cards for voice communication authentication. ",
       "topics": [],
       "language": "HTML",
       "stars": 0,
@@ -41,7 +41,7 @@
     {
       "name": "coastal-watch",
       "url": "https://github.com/jdlee77/coastal-watch",
-      "description": "Coastal Watch Dashboard",
+      "description": "Coastal Watch Dashboard that pulls in data from NOAA and NWS stations ",
       "topics": [],
       "language": "HTML",
       "stars": 0,
@@ -54,7 +54,7 @@
     {
       "name": "scanit",
       "url": "https://github.com/jdlee77/scanit",
-      "description": "Mobile scanner tool for UPC and QR codes",
+      "description": "Mobile scanner tool for UPC and QR codes to create \"kits\" ",
       "topics": [],
       "language": "JavaScript",
       "stars": 0,
@@ -65,9 +65,22 @@
       "pinned": false
     },
     {
+      "name": "pacesnap_corperate",
+      "url": "https://github.com/jdlee77/pacesnap_corperate",
+      "description": "PACE Plan tool for industry partners. ",
+      "topics": [],
+      "language": "HTML",
+      "stars": 0,
+      "pushed_at": "2026-11-16T04:36:59Z",
+      "commits_12mo": 7,
+      "homepage": "",
+      "pages_url": "https://jdlee77.github.io/pacesnap_corperate/",
+      "pinned": false
+    },
+    {
       "name": "lonewolf",
       "url": "https://github.com/jdlee77/lonewolf",
-      "description": "Lone Worker plugin for ATAK",
+      "description": "Lone Worker plugin for ATAK similar to a PASS device ",
       "topics": [],
       "language": "Java",
       "stars": 1,
@@ -176,7 +189,7 @@
           "description": "Skills for Real Engineers. Straight from my .agents directory.",
           "language": "Shell",
           "homepage": "https://aihero.dev/skills",
-          "stars": 334904,
+          "stars": 334909,
           "pushed_at": "2026-11-27T17:07:54Z"
         }
       ]
