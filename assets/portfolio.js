@@ -633,12 +633,14 @@ function drawViewer() {
 byId('viewer-previous').addEventListener('click', () => step(-1));
 byId('viewer-next').addEventListener('click', () => step(1));
 byId('viewer-close').addEventListener('click', () => viewer.close());
-// A click outside the panel lands on the dialog itself. One that began inside, as
-// when text is selected past the edge, leaves it open.
-let pressedOutside = false;
-viewer.addEventListener('pointerdown', (event) => { pressedOutside = event.target === viewer; });
+// A click outside the panel lands on the dialog itself. So does a drag with one
+// end inside, as when text is selected past the edge, and that leaves it open:
+// both the press and the release must be outside.
+let outside = false;
+viewer.addEventListener('pointerdown', (event) => { outside = event.target === viewer; });
+viewer.addEventListener('pointerup', (event) => { outside &&= event.target === viewer; });
 viewer.addEventListener('click', (event) => {
-  if (pressedOutside && event.target === viewer) viewer.close();
+  if (outside && event.target === viewer) viewer.close();
 });
 viewer.addEventListener('close', () => {
   if (opener?.isConnected) opener.focus({ preventScroll: true });
