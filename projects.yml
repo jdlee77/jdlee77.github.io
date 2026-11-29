@@ -10,10 +10,10 @@
 # ---------- Page text ----------
 
 site:
-  # tagline: "I build things"
-  # go_to_heading: Currently my go-to repo
-  # units_heading: My Projects
-  # field_kit_heading: Worth a look
+  tagline: "I build things"
+  go_to_heading: Currently my go-to repo
+  units_heading: My Projects
+  field_kit_heading: Worth a look
   # station_heading: Live on this site
 
 # ---------- Field Kit: your public GitHub Lists ----------
