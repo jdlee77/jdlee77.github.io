@@ -2,15 +2,14 @@
   "owner": "jdlee77",
   "site": {},
   "go_to": {
-    "owner": "mattpocock",
-    "name": "skills",
-    "url": "https://github.com/mattpocock/skills",
-    "description": "Skills for Real Engineers. Straight from my .agents directory.",
-    "language": "Shell",
-    "homepage": "https://aihero.dev/skills",
-    "stars": 334864,
-    "pushed_at": "2026-11-27T17:07:54Z",
-    "since": "2026-11-28T21:54:18.188Z"
+    "owner": "tdl338",
+    "name": "chatdeck",
+    "url": "https://github.com/tdl338/chatdeck",
+    "description": "A chat-first Herdr layout for Claude Code, with teams of agents",
+    "language": "JavaScript",
+    "stars": 1,
+    "pushed_at": "2026-11-28T02:33:24Z",
+    "since": "2026-11-29T04:21:39.479Z"
   },
   "units": [
     {
@@ -177,7 +176,7 @@
           "description": "Skills for Real Engineers. Straight from my .agents directory.",
           "language": "Shell",
           "homepage": "https://aihero.dev/skills",
-          "stars": 334864,
+          "stars": 334904,
           "pushed_at": "2026-11-27T17:07:54Z"
         }
       ]
