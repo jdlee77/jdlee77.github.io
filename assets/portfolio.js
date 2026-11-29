@@ -99,14 +99,12 @@ function sinceDate(iso) {
     element('time', { datetime: iso, title: dateFormat.format(date) }, text));
 }
 
-// The picture leads where the first button does, so it is left out for keyboards
-// and assistive technology.
-function goToShot(repo, href) {
+function goToShot(repo) {
   const picture = pictureOf(repo);
-  if (!picture || !href) return null;
+  if (!picture) return null;
   const img = image({ src: picture.src, alt: '', width: '960', height: '600' });
   const kind = picture.whole ? 'go-to__shot go-to__shot--whole' : 'go-to__shot';
-  const shot = element('a', { class: kind, href, tabindex: '-1', 'aria-hidden': 'true' }, img);
+  const shot = element('div', { class: kind }, img);
   img.addEventListener('error', () => shot.remove());
   return shot;
 }
@@ -123,14 +121,13 @@ function showGoTo(repo) {
     ? element('a', { href }, text, element('span', { class: 'sr-only' }, `: ${name}`))
     : null);
 
-  const shot = goToShot(repo, demo || url);
+  const shot = goToShot(repo);
   if (shot) byId('go-to').prepend(shot);
   const since = sinceDate(repo.since);
   if (since) byId('go-to-title').after(since);
   byId('go-to-body').append(...[
-    element('div', { class: 'go-to__who' },
-      avatarOf(repo),
-      element('p', { class: 'go-to__name' }, name)),
+    element('p', { class: 'go-to__name' },
+      element('span', { class: 'go-to__owner' }, `${repo.owner}/`), repo.name),
     descriptionLine(repo, 'go-to__blurb'),
     noteOf(repo),
     element('p', { class: 'go-to__facts' },
@@ -185,14 +182,19 @@ function pictureOf(repo) {
   return { src: preview.image, alt: `${preview.shows === 'demo' ? 'Demo' : 'GitHub'} page of ${repo.name}` };
 }
 
-const avatarOf = (repo) => image({
-  class: 'avatar',
-  src: `https://github.com/${encodeURIComponent(repo.owner)}.png?size=64`,
-  alt: '',
-  width: '32',
-  height: '32',
-  loading: 'lazy',
-});
+function avatarOf(repo) {
+  const avatar = image({
+    class: 'avatar',
+    src: `https://github.com/${encodeURIComponent(repo.owner)}.png?size=64`,
+    alt: '',
+    width: '32',
+    height: '32',
+    loading: 'lazy',
+  });
+  // Better none than the browser's sign for a broken picture.
+  avatar.addEventListener('error', () => avatar.remove());
+  return avatar;
+}
 
 // A Unit shows its Activity, or with no commits to show, its last push; a
 // Highlight has no Activity, so it shows its stars.
