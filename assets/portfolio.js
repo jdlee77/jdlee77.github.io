@@ -822,6 +822,9 @@ async function load() {
       history.replaceState(null, '', location.pathname + location.search);
       // A jump, as nothing scrolls smoothly while the page loads (portfolio.css).
       location.replace(hash);
+      // Once more after the next layout, in case the browser moved the page as the
+      // content arrived.
+      requestAnimationFrame(() => byId(hash.slice(1))?.scrollIntoView({ behavior: 'instant' }));
     }
   } catch (error) {
     console.error(error);

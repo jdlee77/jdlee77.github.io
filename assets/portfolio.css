@@ -51,6 +51,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 body:has(dialog[open]) { overflow: hidden; }
+/* While the page loads, the browser must not shift it to hold on to something
+   that the arriving content pushes down, such as the footer. */
+html:has(body[data-loading]) { overflow-anchor: none; }
+
 /* Keeps the scrollbar's room while it is gone, so the page behind stays put. */
 html { scrollbar-gutter: stable; }
 
