@@ -237,9 +237,9 @@ function galleryCard(repo, queue, heading) {
 
   const open = element('button', { type: 'button', class: 'card__open', 'aria-haspopup': 'dialog' },
     emojiOf(repo), repo.name);
-  open.addEventListener('click', () => openViewer(queue, repo, open));
+  open.addEventListener('click', (event) => openViewer(queue, repo, open, event));
   const status = lightOf(repo);
-  status.addEventListener('click', () => openViewer(queue, repo, open));
+  status.addEventListener('click', (event) => openViewer(queue, repo, open, event));
 
   const who = repo.own
     ? [repo.language || 'Language not listed', repo.pinned && 'Pinned'].filter(Boolean).join(' · ')
@@ -480,7 +480,7 @@ function wallTile(repo, copy) {
     tile.classList.add('tile--blank');
   });
   tile.append(img, element('span', { class: 'tile__name', 'aria-hidden': 'true' }, repo.name));
-  tile.addEventListener('click', () => openViewer(collections.mine, repo, tile));
+  tile.addEventListener('click', (event) => openViewer(collections.mine, repo, tile, event));
   holdColumn(tile);
   addTilePeek(tile, repo, copy);
   return tile;
@@ -533,12 +533,18 @@ const viewer = byId('viewer');
 let viewing = { queue: [], at: 0 };
 let opener = null;
 
-function openViewer(queue, repo, from) {
+// The focus returns to what opened the lightbox only if the keyboard did. After
+// a click or tap it would draw a ring there and hold the wall still, so it is
+// dropped before opening, which also stops the browser putting it back.
+function openViewer(queue, repo, from, event) {
   hidePeek();
-  opener = from;
+  const byPointer = event.detail > 0; // a click made by the keyboard counts none
+  if (byPointer) document.activeElement?.blur();
+  opener = byPointer ? null : from;
   viewing = { queue, at: Math.max(0, queue.indexOf(repo)) };
   drawViewer();
   viewer.showModal();
+  if (byPointer) viewer.focus(); // else the Close button keeps the focus and its ring
   viewer.scrollTop = 0;
 }
 
