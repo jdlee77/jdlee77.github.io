@@ -246,23 +246,25 @@ function galleryCard(repo, queue, heading) {
     : `by ${repo.owner}`;
   const demo = Boolean(safeUrl(demoUrl(repo)));
 
-  return element('li', {},
-    element('article', { class: 'card', id, tabindex: '-1', 'aria-labelledby': titleId },
-      element('div', { class: 'card__shot' }, shot,
-        element('span', { class: demo ? 'badge badge--demo' : 'badge' }, demo ? 'Live demo' : 'Repo')),
-      element('div', { class: 'card__meta' },
-        avatarOf(repo),
-        element('div', { class: 'card__who' },
-          element(heading, { id: titleId, class: 'card__title' }, open),
-          element('p', { class: 'card__sub' }, who)),
-        element('p', { class: 'card__count' }, status, measureOf(repo))),
-      noteOf(repo)));
+  const card = element('article', { class: 'card', id, tabindex: '-1', 'aria-labelledby': titleId },
+    element('div', { class: 'card__shot' }, shot,
+      element('span', { class: demo ? 'badge badge--demo' : 'badge' }, demo ? 'Live demo' : 'Repo')),
+    element('div', { class: 'card__meta' },
+      avatarOf(repo),
+      element('div', { class: 'card__who' },
+        element(heading, { id: titleId, class: 'card__title' }, open),
+        element('p', { class: 'card__sub' }, who)),
+      element('p', { class: 'card__count' }, status, measureOf(repo))),
+    noteOf(repo));
+  addPeek(card, open, repo);
+  return element('li', {}, card);
 }
 
 const grid = (repos, queue, heading) =>
   element('ul', { class: 'grid' }, ...repos.map((repo) => galleryCard(repo, queue, heading)));
 
 function renderGallery() {
+  hidePeek(); // its card is about to be replaced
   const all = collections[view.tab];
   const matching = (repos) => sortRepos(filterRepos(repos, view), view.sort);
   let shown = matching(all);
@@ -331,6 +333,69 @@ byId('units').addEventListener('keydown', (event) => {
   event.preventDefault();
   byId('search').focus();
 });
+
+/* ---------- Description window ---------- */
+
+// A small window holding a card's description, up while the pointer or the
+// keyboard focus is on the card. One element serves every card.
+const PEEK_DELAY = 250; // so that passing over the grid opens nothing
+let peekTimer;
+
+function hidePeek() {
+  clearTimeout(peekTimer);
+  byId('peek').hidden = true;
+}
+
+// Over the top half of the card, as wide as its text up to the card's width. It
+// is moved only as far as it takes to stay on the screen.
+function showPeek(card, repo) {
+  const peek = byId('peek');
+  byId('peek-bar').replaceChildren(light(repo.pushed_at), repo.name);
+  byId('peek-text').textContent = descriptionOf(repo);
+
+  const gap = 8;
+  const box = card.getBoundingClientRect();
+  peek.style.maxWidth = `min(22rem, ${box.width - 2 * gap}px)`;
+  peek.hidden = false;
+  const { offsetWidth: width, offsetHeight: height } = peek;
+  const { clientHeight } = document.documentElement;
+  const left = box.left + (box.width - width) / 2;
+  // Centered in the top half; text too tall for that starts at the card's top.
+  const wanted = box.top + Math.max(gap, (box.height / 2 - height) / 2);
+  const top = Math.max(gap, Math.min(wanted, clientHeight - height - gap));
+  // Placed on the page, not the screen, so that it scrolls along with its card.
+  peek.style.left = `${left + window.scrollX}px`;
+  peek.style.top = `${top + window.scrollY}px`;
+}
+
+function openPeek(card, repo, delay) {
+  clearTimeout(peekTimer);
+  peekTimer = setTimeout(showPeek, delay, card, repo);
+}
+
+function addPeek(card, button, repo) {
+  const text = descriptionOf(repo);
+  if (!text) return;
+  const id = `${cardId(repo)}-description`;
+  card.append(element('p', { id, class: 'sr-only' }, text));
+  button.setAttribute('aria-describedby', id);
+
+  // A touch screen has no hover: there a tap opens the lightbox, which has the text.
+  card.addEventListener('pointerenter', (event) => {
+    if (event.pointerType !== 'touch') openPeek(card, repo, PEEK_DELAY);
+  });
+  card.addEventListener('pointerleave', hidePeek);
+  button.addEventListener('focus', () => {
+    if (!button.matches(':focus-visible')) return;
+    // The window is placed by where the card is, so a smooth scroll to it is cut short.
+    card.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    openPeek(card, repo, 0);
+  });
+  button.addEventListener('blur', hidePeek);
+}
+
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape') hidePeek(); });
+window.addEventListener('resize', hidePeek);
 
 /* ---------- Tile wall ---------- */
 
@@ -406,6 +471,7 @@ let viewing = { queue: [], at: 0 };
 let opener = null;
 
 function openViewer(queue, repo, from) {
+  hidePeek();
   opener = from;
   viewing = { queue, at: Math.max(0, queue.indexOf(repo)) };
   drawViewer();

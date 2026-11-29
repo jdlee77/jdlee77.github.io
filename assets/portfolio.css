@@ -339,6 +339,16 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; paddin
   .card:hover .card__shot img { transform: scale(1.03); }
 }
 
+/* The description window over a card, dressed like the lightbox. It is as large
+   as its text needs, and clicks pass through it to the card. */
+.peek { position: absolute; z-index: 15; width: max-content; overflow: hidden; pointer-events: none; border: 1px solid var(--line-strong); border-radius: 12px; background: #111214; box-shadow: 0 24px 60px -16px rgb(0 0 0 / 0.9); overflow-wrap: anywhere; }
+.peek__bar { display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.875rem; border-bottom: 1px solid var(--line); background: var(--panel); color: var(--muted); font-size: 0.8rem; }
+.peek__bar .light { width: 0.55rem; height: 0.55rem; }
+.peek__text { padding: 0.7rem 0.875rem 0.85rem; font-size: 0.92rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .peek:not([hidden]) { animation: fade-in 0.15s ease-out; }
+}
+
 /* Field Kit Lists */
 .kit-list + .kit-list { margin-top: 2.25rem; }
 .kit-list h3 { margin-bottom: 0.35rem; font-size: 1.35rem; font-weight: 560; letter-spacing: -0.02em; overflow-wrap: anywhere; }

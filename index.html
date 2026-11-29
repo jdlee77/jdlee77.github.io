@@ -78,6 +78,13 @@
     </section>
   </main>
 
+  <!-- The description of the card under the pointer. Each card also holds it as
+       text, so this copy is hidden from assistive technology. -->
+  <div class="peek" id="peek" aria-hidden="true" hidden>
+    <p class="peek__bar" id="peek-bar"></p>
+    <p class="peek__text" id="peek-text"></p>
+  </div>
+
   <dialog class="viewer" id="viewer" aria-labelledby="viewer-title">
     <div class="viewer__top">
       <p id="viewer-count" role="status"></p>

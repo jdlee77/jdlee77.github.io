@@ -20,6 +20,10 @@ _Avoid_: Gallery, marquee, carousel
 The close-up of one Unit or Highlight, opened from a tile or card over the page, which steps on to the others.
 _Avoid_: Viewer, modal, popup
 
+**Description window**:
+The small window with one Unit's or Highlight's description, up while the pointer or keyboard focus is on its card.
+_Avoid_: Tooltip, hover card, Lightbox
+
 **Demo**:
 The live page where a repo's project can be seen working: the Override's, else the website set on GitHub, else, for the owner's repos, GitHub Pages.
 _Avoid_: Homepage, preview, site
