@@ -4,8 +4,8 @@
 // as text, never as HTML.
 
 import {
-  countText, demoUrl, filterRepos, lightLabel, parseDate, previewKey, relativeTime,
-  sortRepos, statsLine, statusOf, wallColumns,
+  countText, demoUrl, descriptionOf, filterRepos, lightLabel, parseDate, previewKey,
+  relativeTime, sortRepos, statsLine, statusOf, wallColumns,
 } from './rules.mjs';
 
 const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium' });
@@ -40,6 +40,12 @@ function lastPush(iso) {
 /* ---------- Shared pieces ---------- */
 
 const image = (attributes) => element('img', { decoding: 'async', ...attributes });
+
+// Nothing at all for a repo without a description.
+const descriptionLine = (repo, className) => {
+  const text = descriptionOf(repo);
+  return text ? element('p', { class: className }, text) : null;
+};
 
 const noteOf = (repo) => (repo.note
   ? element('p', { class: 'unit__note' },
@@ -79,8 +85,7 @@ function manualCard(unit) {
     element('article', { class: 'unit', id, tabindex: '-1', 'aria-labelledby': titleId },
       element('h3', { id: titleId, class: 'unit__title' }, emojiOf(unit), unit.name),
       screenshot,
-      element('p', { class: unit.blurb ? 'unit__blurb' : 'unit__blurb unit__blurb--empty' },
-        unit.blurb || 'No description.'),
+      descriptionLine(unit, 'unit__blurb'),
       noteOf(unit),
       element('p', { class: 'unit__links' },
         actionLink(unit.url, 'Repo', unit.name),
@@ -142,7 +147,6 @@ const ORDER_TEXT = {
 };
 
 const cardId = (repo) => (repo.own ? unitId(repo) : `kit-${repo.owner}-${repo.name}`);
-const blurbOf = (repo) => repo.blurb || repo.description || 'No description.';
 
 /** The picture to show: the owner's own screenshot, else the Preview, if any. */
 function pictureOf(repo) {
@@ -185,7 +189,8 @@ function galleryCard(repo, queue, heading) {
   const id = cardId(repo);
   const titleId = `${id}-title`;
   const picture = pictureOf(repo);
-  const placeholder = () => element('p', { class: 'card__noshot' }, blurbOf(repo));
+  // Stands in for a missing picture, with the description if there is one.
+  const placeholder = () => element('p', { class: 'card__noshot' }, descriptionOf(repo));
 
   let shot = placeholder();
   if (picture) {
@@ -422,7 +427,7 @@ function drawViewer() {
       element('p', { class: 'viewer__actions' },
         viewerLink(demo, 'Open demo', true),
         viewerLink(repo.url, 'View on GitHub', !demo))),
-    element('p', { class: 'viewer__blurb' }, blurbOf(repo)),
+    descriptionLine(repo, 'viewer__blurb'),
     repo.own ? null : element('div', { class: 'viewer__who' },
       avatarOf(repo),
       element('span', {}, `by ${repo.owner}`)),

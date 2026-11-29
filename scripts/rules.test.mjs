@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { lightLabel, statsLine, statusOf, wallColumns } from '../assets/rules.mjs';
+import { descriptionOf, lightLabel, statsLine, statusOf, wallColumns } from '../assets/rules.mjs';
 
 const NOW = new Date('2026-11-28T12:00:00Z');
 const ago = (days) => new Date(NOW - days * 24 * 60 * 60 * 1000).toISOString();
@@ -58,4 +58,13 @@ test('wall columns start at different places, the first in the given order', () 
 test('a few pictures still fill the wall, and none make no wall', () => {
   assert.deepEqual(wallColumns(['only'], 2, 3), [['only', 'only', 'only'], ['only', 'only', 'only']]);
   assert.deepEqual(wallColumns([], 4, 8), []);
+});
+
+test('a description is the Override blurb, else the GitHub one, else nothing', () => {
+  assert.equal(descriptionOf({ blurb: 'Mine.', description: 'Theirs.' }), 'Mine.');
+  assert.equal(descriptionOf({ description: 'Theirs.' }), 'Theirs.');
+  assert.equal(descriptionOf({ blurb: '  ', description: ' Theirs. ' }), 'Theirs.');
+  assert.equal(descriptionOf({ description: '' }), '');
+  assert.equal(descriptionOf({ description: null }), '');
+  assert.equal(descriptionOf({}), '');
 });

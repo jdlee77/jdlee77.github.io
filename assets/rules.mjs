@@ -67,6 +67,9 @@ export function wallColumns(items, columnCount, minTiles) {
     Array.from({ length }, (__, at) => items[(column * shift + at) % items.length]));
 }
 
+/** What a repo says it is: the Override blurb, else the GitHub description, else ''. */
+export const descriptionOf = (repo) => repo.blurb?.trim() || repo.description?.trim() || '';
+
 /** The key of a repo in data/previews.json. */
 export const previewKey = (owner, name) => `${owner}/${name}`.toLowerCase();
 
