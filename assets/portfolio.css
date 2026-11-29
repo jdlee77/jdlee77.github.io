@@ -98,7 +98,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .hero__intro { padding: 3rem 1rem 2rem; }
 
 h1 { font-size: clamp(3rem, 11vw, 6rem); font-weight: 560; line-height: 1; letter-spacing: -0.045em; }
-.tagline { max-width: 32ch; margin-top: 1.1rem; color: var(--muted); font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.5; }
+/* Widths in em, not ch: ch changes when Geist replaces the stand-in font. */
+.tagline { max-width: 21em; margin-top: 1.1rem; color: var(--muted); font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.5; }
 .stats { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; min-height: 1.55em; margin-top: 1.5rem; color: var(--muted); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
 .stats[data-loading] { visibility: hidden; }
 .stat { white-space: nowrap; }
@@ -181,7 +182,7 @@ h1 { font-size: clamp(3rem, 11vw, 6rem); font-weight: 560; line-height: 1; lette
   /* The text stays where the shade is nearly solid; the name alone may reach past. */
   .hero__intro > * { width: fit-content; max-width: min(34rem, 36vw); pointer-events: auto; }
   .hero__intro > h1 { max-width: none; }
-  .tagline { max-width: min(30ch, 36vw); }
+  .tagline { max-width: min(20em, 36vw); }
 
   .hero--bare { min-height: 0; padding-block: 3rem; }
   .hero--bare::before { display: none; }
