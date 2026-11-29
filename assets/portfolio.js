@@ -362,7 +362,7 @@ function peekPlace(node) {
 
 // On wide screens a shade covers the left of the wall (portfolio.css). A tile
 // centered this far under it can hardly be seen.
-const SHADED = 0.46; // of the hero's width, from the left
+const SHADED = 0.4; // of the hero's width, from the left
 
 function isShaded(tile) {
   const hero = byId('hero');

@@ -125,10 +125,11 @@ h1 { font-size: clamp(3rem, 11vw, 6rem); font-weight: 560; line-height: 1; lette
   color: var(--text);
   font: 0.85rem var(--font);
   cursor: pointer;
+  box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.9);
 }
-.tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left top; opacity: 0.9; }
-.tile:hover img, .tile:focus-visible img { opacity: 1; }
-.tile::after { content: ""; position: absolute; inset: 0; border: 1px solid rgb(255 255 255 / 0.1); border-radius: inherit; }
+.tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left top; filter: brightness(1.08) saturate(1.08); }
+.tile:hover img, .tile:focus-visible img { filter: none; }
+.tile::after { content: ""; position: absolute; inset: 0; border: 1px solid rgb(255 255 255 / 0.14); border-radius: inherit; }
 .tile:focus-visible { outline: none; }
 .tile:focus-visible::after { border: 3px solid var(--amber); }
 .tile__name { position: absolute; left: 0.4rem; bottom: 0.4rem; max-width: calc(100% - 0.8rem); padding: 0.1rem 0.5rem; overflow: hidden; border-radius: 6px; background: rgb(14 15 17 / 0.92); white-space: nowrap; text-overflow: ellipsis; opacity: 0; }
@@ -151,7 +152,8 @@ h1 { font-size: clamp(3rem, 11vw, 6rem); font-weight: 560; line-height: 1; lette
   .hero--paused .wall__track,
   .wall__column--held .wall__track,
   body:has(dialog[open]) .wall__track { animation-play-state: paused; }
-  .tile img, .tile__name { transition: opacity 0.2s; }
+  .tile img { transition: filter 0.2s; }
+  .tile__name { transition: opacity 0.2s; }
 }
 /* Touch screens keep a tapped tile "hovered", which would stop the wall for good. */
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
@@ -162,15 +164,17 @@ h1 { font-size: clamp(3rem, 11vw, 6rem); font-weight: 560; line-height: 1; lette
 
 @media (min-width: 56.0625rem) {
   .hero { min-height: clamp(34rem, 84vh, 46rem); justify-content: center; }
-  .wall { --gap: 0.875rem; position: absolute; top: 0; right: 0; bottom: 0; left: 24%; height: auto; }
+  .wall { --gap: 0.875rem; position: absolute; top: 0; right: 0; bottom: 0; left: 30%; height: auto; }
   .wall__column:nth-child(n + 4) { display: block; }
   .wall__column:nth-child(n + 5) { display: none; }
 
   /* A shade from the left keeps the headline readable. */
-  .hero::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, var(--bg) 30%, rgb(14 15 17 / 0.94) 46%, rgb(14 15 17 / 0.45) 56%, rgb(14 15 17 / 0) 68%); pointer-events: none; }
+  .hero::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, var(--bg) 26%, rgb(14 15 17 / 0.92) 38%, rgb(14 15 17 / 0.4) 48%, rgb(14 15 17 / 0) 58%); pointer-events: none; }
   .hero__intro { position: relative; z-index: 2; width: min(75rem, 100% - 2rem); margin-inline: auto; padding: 0; pointer-events: none; }
-  .hero__intro > * { width: fit-content; max-width: min(34rem, 44vw); pointer-events: auto; }
-  .tagline { max-width: min(30ch, 42vw); }
+  /* The text stays where the shade is nearly solid; the name alone may reach past. */
+  .hero__intro > * { width: fit-content; max-width: min(34rem, 36vw); pointer-events: auto; }
+  .hero__intro > h1 { max-width: none; }
+  .tagline { max-width: min(30ch, 36vw); }
 
   .hero--bare { min-height: 0; padding-block: 3rem; }
   .hero--bare::before { display: none; }
