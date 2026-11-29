@@ -1,6 +1,6 @@
 # jdlee77.github.io
 
-Jon Lee's portfolio at [jdlee77.github.io](https://jdlee77.github.io/): the projects published on GitHub as [`jdlee77`](https://github.com/jdlee77), most active first, with a mission-control look, a radar that has one blip per repo, the **Go-To** repo of the moment under it, and a **Field Kit** of other people's projects worth a look.
+Jon Lee's portfolio at [jdlee77.github.io](https://jdlee77.github.io/): the projects published on GitHub as [`jdlee77`](https://github.com/jdlee77), most active first, with a radar that has one blip per repo, the **Go-To** repo of the moment under it, and a **Gallery** of picture cards: the owner's projects, and a **Field Kit** of other people's projects worth a look.
 
 Plain HTML, CSS and JavaScript. No framework, no build step, no dependencies.
 
@@ -11,7 +11,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no dependencies.
 | **Which repos appear**, yours and starred | Tick or untick them on the [checklist](https://github.com/jdlee77/jdlee77.github.io/issues?q=is%3Aissue+Portfolio+checklist+in%3Atitle) | Within a few minutes |
 | **Your Go-To**, the one starred repo shown under the radar | Tick it under **Go-To** at the top of the [checklist](https://github.com/jdlee77/jdlee77.github.io/issues?q=is%3Aissue+Portfolio+checklist+in%3Atitle) | Within a few minutes |
 | Which heading a starred repo sits under | File it in one of [your Lists](https://github.com/jdlee77?tab=stars) | Overnight, or when you [run the update](https://github.com/jdlee77/jdlee77.github.io/actions/workflows/update-repos.yml) |
-| Notes, List order, tagline, headings (the Go-To's too), pins, blurbs | [Edit `projects.yml`](https://github.com/jdlee77/jdlee77.github.io/edit/main/projects.yml) and commit to `main` | Within a few minutes |
+| Notes, List order, tagline, headings (the Go-To's too), pins, blurbs, demo links, screenshots | [Edit `projects.yml`](https://github.com/jdlee77/jdlee77.github.io/edit/main/projects.yml) and commit to `main` | Within a few minutes |
 
 To run the update by hand, open the [Update repo data](https://github.com/jdlee77/jdlee77.github.io/actions/workflows/update-repos.yml) workflow and click **Run workflow**. Bookmark that page and the edit link on your phone.
 
@@ -42,13 +42,29 @@ The first section of the checklist, **Go-To**, lists every public repo by someon
 - The heading is `site.go_to_heading` in `projects.yml`.
 - A newly starred repo is offered here the next night, or when you run the update.
 
+## The Gallery
+
+- Two collections, **My repos** and **Field Kit**, with a **Live demos** filter, search (`/` while you are in the Gallery) and sorting.
+- Selecting a card or a radar blip opens the repo's details. The arrow keys move between repos and Esc closes.
+- A card marked **Live demo** has a demo: your `demo` override, else the website set on GitHub, else, for your repos, GitHub Pages.
+
+### Pictures
+
+- Each card shows a picture of the demo, or of the repo's GitHub page if there is no demo or it does not load. An override `screenshot` replaces it.
+- The update workflow takes them. A new repo shows its description until its picture arrives, a few minutes after its card.
+- A picture is retaken when the demo address changes, when the repo has been pushed and the picture is a week old, or after 30 days. To retake all of them now, [run the update](https://github.com/jdlee77/jdlee77.github.io/actions/workflows/update-repos.yml) by hand.
+- If a first-visit pop-up hides a demo, add its button text to `DISMISS` in `scripts/capture-previews.mjs`.
+
 ## The Field Kit
 
 - Ticked repos are grouped under the public List that holds them, with the List's GitHub description as the intro. Ticked stars in no List go last, under **Other finds**.
 - Your own repos are skipped, and a repo in two Lists appears once, in the first.
+- Sorting by **Popular** or **Recently pushed** shows them in one grid, without the List headings.
 - Lists follow `list_order`, then the alphabet. Within a group, repos with a note come first, then the most recently pushed.
 
 ## How your own cards are ordered
+
+This is the **Most active** order, shown first.
 
 1. Pinned repos, in the order you pin them.
 2. Then by commits in the last 12 months, most first.
@@ -63,7 +79,7 @@ Every ticked repo of yours gets a card. Status lights show only the last push: g
 site:
   tagline: "One sentence about you."
   go_to_heading: "Go-To // what I'm reaching for right now"
-  units_heading: Units
+  units_heading: My repos
   field_kit_heading: Field Kit
   station_heading: On station
 
@@ -102,12 +118,13 @@ manual:
 - Indent with spaces. Keep each value on one line.
 - Put a value in quotes if it contains `: ` or ` #`.
 - `screenshot` and `demo` take an `https://` address or a path in this repo. Commit screenshot files here.
-- A repo's demo link comes from `demo`, or else from the website set on GitHub.
+- A repo's demo link comes from `demo`, or else from the website set on GitHub, or else from its GitHub Pages.
+- `units_heading` and `field_kit_heading` name the Gallery's two collections.
 - Only these keys and fields are read. Anything else stops the update.
 
 ## The update workflow
 
-**Update repo data** runs nightly, whenever you tick the checklist or change `projects.yml` on `main`, and by hand. It fetches your repos, stars and public Lists, keeps the ticked ones and the Go-To, merges `projects.yml`, updates the checklist, commits `data/repos.json` if it changed, and asks GitHub Pages to publish it. It uses the built-in `GITHUB_TOKEN`, so there are no secrets to manage.
+**Update repo data** runs nightly, whenever you tick the checklist or change `projects.yml` on `main`, and by hand. It fetches your repos, stars and public Lists, keeps the ticked ones and the Go-To, merges `projects.yml`, updates the checklist, commits `data/repos.json` if it changed, and asks GitHub Pages to publish it. Two further jobs then take any pictures that are due (with the Chrome on GitHub's runner, in a job that cannot change the repo), commit them and publish again. It uses the built-in `GITHUB_TOKEN`, so there are no secrets to manage.
 
 In **Settings → Actions → General**, actions created by GitHub must be allowed, because the workflow uses two of them.
 
@@ -121,8 +138,9 @@ GitHub describes Lists as a public preview. If GitHub changes them, the update f
 | --- | --- |
 | `index.html`, `assets/` | The portfolio page |
 | `data/repos.json` | Data the page reads. Generated, so do not edit it by hand |
+| `data/previews.json`, `assets/previews/` | The pictures on the cards and their list. Generated too |
 | `projects.yml` | Your settings |
-| `scripts/` | The data script, its tests and a local preview server |
+| `scripts/` | The data and picture scripts, their tests and a local preview server |
 | `.github/workflows/update-repos.yml` | The update workflow |
 | `lifeline/` | Forwards the old dashboard address to [`lifelines`](https://github.com/jdlee77/lifelines) |
 | `CONTEXT.md`, `docs/adr/` | Glossary and decision records |
@@ -136,10 +154,11 @@ node --test "scripts/*.test.mjs"
 
 The preview server needs nothing installed. Opening `index.html` straight from disk will not load the data.
 
-To regenerate the data on your computer (Node 22 or newer):
+To regenerate the data on your computer (Node 22 or newer), and then the pictures that are due (with Chrome or Edge installed):
 
 ```sh
 node scripts/update-repos.mjs
+node scripts/capture-previews.mjs
 ```
 
 Without a `GITHUB_TOKEN` environment variable, GitHub allows 60 requests an hour, stars and Lists are not fetched (the Field Kit repos and Go-To already in the file are kept), and the checklist is read but never changed.
@@ -150,4 +169,4 @@ GitHub Pages publishes `main`. Your own edits to `projects.yml` go straight to `
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The Geist font in `assets/fonts/` is under the [SIL Open Font License](assets/fonts/OFL.txt).

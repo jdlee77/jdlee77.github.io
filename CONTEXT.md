@@ -8,6 +8,18 @@ Jon Lee's showcase of the things built and published on GitHub as `jdlee77`, ord
 The portfolio's presentation of one of the owner's projects, usually one repo. "Unit" is the ops-console name; "Card" is the same thing. A Highlight is also drawn as a card but is not a Unit.
 _Avoid_: Tile, entry, panel
 
+**Gallery**:
+The section of the portfolio where Units and Highlights are shown as picture cards, in two collections: the owner's Units and the Field Kit.
+_Avoid_: Grid, showcase, wall
+
+**Demo**:
+The live page where a repo's project can be seen working: the Override's, else the website set on GitHub, else, for the owner's repos, GitHub Pages.
+_Avoid_: Homepage, preview, site
+
+**Preview**:
+The picture on a card: of the repo's Demo, or of its GitHub page if it has none or the Demo will not load. An Override screenshot takes its place.
+_Avoid_: Thumbnail, screenshot (that is the Override)
+
 **Activity**:
 The number of commits a repo has received in the last 12 months.
 _Avoid_: Popularity, stars, traffic
@@ -41,7 +53,7 @@ The indicator on a Unit, Highlight or Go-To of how recently its repo was pushed:
 _Avoid_: Health, build status
 
 **Field Kit**:
-The section of the portfolio that holds the Highlights, shown after the owner's own Units.
+The collection of the Gallery that holds the Highlights, behind the owner's own Units.
 _Avoid_: Favorites, bookmarks, recommendations page
 
 **List**:
@@ -61,5 +73,5 @@ The one repo by someone else that the owner is reaching for right now, chosen on
 _Avoid_: Favorite, featured repo, pick of the week
 
 **Radar blip**:
-The mark for one repo on the radar; the higher its Activity, the closer it sits to the center. Selecting it leads to that repo's Unit.
+The mark for one repo on the radar; the higher its Activity, the closer it sits to the center. Selecting it opens that repo's Unit.
 _Avoid_: Dot, node, marker
