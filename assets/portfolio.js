@@ -400,14 +400,22 @@ function isShaded(tile) {
   return box.left + box.width / 2 < area.left + area.width * SHADED;
 }
 
+const LEAST_TILE = 24; // pixels of a tile that must be on the screen
+
+const offScreen = (tile) => {
+  const box = tile.getBoundingClientRect();
+  return Math.min(box.bottom, window.innerHeight) - Math.max(box.top, 0) < LEAST_TILE;
+};
+
 // In the top half of the card or tile, as wide as its text up to a limit. On a
-// card it starts under the badge and needs no name, which the card shows. A tile
-// is small, so its window is centered on the part in view, may be wider than it,
-// and is named. It is moved only as far as it takes to stay on the screen, and
-// sits outside the wall and the cards, so neither of them cuts it off.
+// card it starts under the badge and needs no name, which the card shows. It
+// never leaves its card: if too little of the card is on the screen to hold it,
+// there is no window. A tile is small, so its window is centered on the part in
+// view, may be wider than it, and is named. It sits outside the wall and the
+// cards, so neither of them cuts it off.
 function showPeek(node, repo) {
   const onTile = node.classList.contains('tile');
-  if (onTile && (isShaded(node) || isFaded(node))) return;
+  if (onTile && (isShaded(node) || isFaded(node) || offScreen(node))) return;
   const peek = byId('peek');
   peek.classList.toggle('peek--card', !onTile);
   byId('peek-bar').replaceChildren(light(repo.pushed_at), repo.name);
@@ -426,9 +434,16 @@ function showPeek(node, repo) {
   const { clientWidth, clientHeight } = document.documentElement;
   const wantedLeft = onTile ? box.left + (box.width - width) / 2 : box.left + CARD_INSET;
   const left = Math.max(gap, Math.min(wantedLeft, clientWidth - width - gap));
-  // On a tile, centered in the top half, or from the top if too tall for that.
+  // On a tile, centered in the top half, or from the top if too tall for that, and
+  // kept on the screen. On a card, kept on the part of the card that is on it.
   const wanted = box.top + (onTile ? Math.max(gap, (box.height / 2 - height) / 2) : BADGE_ROOM);
-  const top = Math.max(gap, Math.min(wanted, clientHeight - height - gap));
+  const first = onTile ? gap : Math.max(box.top + gap, gap);
+  const last = onTile ? clientHeight - height - gap : Math.min(box.bottom, clientHeight) - height - gap;
+  if (!onTile && last < first) {
+    hidePeek();
+    return;
+  }
+  const top = Math.max(first, Math.min(wanted, last));
   // Placed on the page, not the screen, so that it scrolls along with its card.
   peek.style.left = `${left + window.scrollX}px`;
   peek.style.top = `${top + window.scrollY}px`;
