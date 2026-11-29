@@ -310,7 +310,7 @@ function chooseTab(tab) {
 
 byId('collection').addEventListener('click', (event) => {
   const button = event.target.closest('button');
-  if (button) chooseTab(button.dataset.tab);
+  if (button && button.dataset.tab !== view.tab) chooseTab(button.dataset.tab);
 });
 byId('show').addEventListener('click', (event) => {
   const button = event.target.closest('button');
