@@ -353,6 +353,9 @@ function hidePeek() {
   clearTimeout(peekTimer);
   if (!byId('peek').hidden) peekClosedAt = performance.now();
   byId('peek').hidden = true;
+  // From the window past its tile, the pointer never reports leaving the tile. If
+  // it is over the tile after all, the tile holds its column again as this goes.
+  if (shownOn && !shownOn.matches(':hover')) releaseColumn(shownOn);
   shownOn = null;
   unmarkTile();
 }
@@ -539,9 +542,6 @@ document.addEventListener('keydown', (event) => {
   if (!shownOn) return;
   const node = shownOn;
   if (node.matches(':hover') || byId('peek').matches(':hover')) dismissedOn = node;
-  // Off the tile itself the pointer will not report leaving it. If it is over the
-  // tile after all, the tile holds its column again as the window goes.
-  if (!node.matches(':hover')) releaseColumn(node);
   hidePeek();
 });
 window.addEventListener('resize', hidePeek);
