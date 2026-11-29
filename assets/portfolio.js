@@ -342,6 +342,7 @@ let peekTimer;
 let peekClosedAt = -Infinity;
 let shownOn = null; // the card or tile the window is up on
 let dismissedOn = null; // closed with Esc while the pointer was still there
+let focused = null; // the card or tile the keyboard is on, until Esc
 const openers = new WeakMap(); // what a click on the window does, for each
 
 const unmarkTile = () => document.querySelector('.tile--peeking')?.classList.remove('tile--peeking');
@@ -359,6 +360,18 @@ function hidePeek() {
 function pointerGone(node) {
   releaseColumn(node);
   if (dismissedOn === node) dismissedOn = null;
+  hidePeek();
+  // A passing pointer must not take away the keyboard's window.
+  if (focused?.node.isConnected) openPeek(focused.node, focused.repo, 0);
+}
+
+function openForFocus(node, repo) {
+  focused = { node, repo };
+  openPeek(node, repo, 0);
+}
+
+function leaveFocus() {
+  focused = null;
   hidePeek();
 }
 
@@ -486,9 +499,9 @@ function addPeek(card, button, repo) {
     if (!button.matches(':focus-visible')) return;
     // The window is placed by where the card is, so a smooth scroll to it is cut short.
     card.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-    openPeek(card, repo, 0);
+    openForFocus(card, repo);
   });
-  button.addEventListener('blur', hidePeek);
+  button.addEventListener('blur', leaveFocus);
 }
 
 // Every wall tile opens the window under the pointer, copies too, since they look
@@ -504,9 +517,9 @@ function addTilePeek(tile, repo, copy) {
   tile.setAttribute('aria-describedby', id);
   // The window opens after the wall has brought the tile into view (see below).
   tile.addEventListener('focus', () => {
-    if (tile.matches(':focus-visible')) openPeek(tile, repo, 0);
+    if (tile.matches(':focus-visible')) openForFocus(tile, repo);
   });
-  tile.addEventListener('blur', hidePeek);
+  tile.addEventListener('blur', leaveFocus);
 }
 
 // The column under the pointer stands still, so that its window stays on its tile.
@@ -520,7 +533,9 @@ function holdColumn(tile) {
 }
 
 document.addEventListener('keydown', (event) => {
-  if (event.key !== 'Escape' || !shownOn) return;
+  if (event.key !== 'Escape') return;
+  focused = null; // dismissed: a passing pointer does not bring it back
+  if (!shownOn) return;
   const node = shownOn;
   if (node.matches(':hover') || byId('peek').matches(':hover')) dismissedOn = node;
   // Off the tile itself the pointer will not report leaving it. If it is over the
