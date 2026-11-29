@@ -2,8 +2,10 @@
 
 Changed by [0013](0013-tile-wall-and-lightbox.md): the radar is removed, a tile wall heads the page, the viewer is a lightbox and the wording is plain. The pictures, the look and the update jobs stand.
 
+Changed by [0014](0014-go-to-snapshot-card.md): a Go-To with no Demo is pictured from its README.
+
 ## Context
-The owner wanted the repo tiles to look like [herdr.dev's Gallery](https://herdr.dev/gallery/): a picture of each project. Three layouts were prototyped on the live page (a card grid, a ranked list beside a large picture, and drifting rows of pictures), in both the old green look and herdr's. The owner chose the card grid with herdr's look.
+The owner wanted the repo tiles to look like [herdr.dev's Gallery](https://herdr.dev/gallery/): a picture of each project. Three layouts were prototyped on the live page (a card grid, a ranked list beside a large picture, and drifting rows of pictures), in both the old green look and herdr's. The owner chose the card grid with herdr's look. The prototype is kept on the local branch `prototype/gallery-tiles`, which is neither merged nor pushed.
 
 ## Decision
 - The Units and the Field Kit become one **Gallery** of picture cards with two collections, a Live demos filter, search and sorting. Selecting a card or a Radar blip opens a viewer with the details.

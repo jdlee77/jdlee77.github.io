@@ -6,7 +6,7 @@ A card in the grid shows a picture and a name, so what a project does was seen o
 ## Decision
 - Pointing at a card in the grid, in either collection, opens a small window with the repo's description (the blurb override, else the GitHub description). It looks like the Lightbox.
 - It opens after a quarter of a second, so that passing over the grid opens nothing; moving on soon after one closes opens the next at once. It is as large as its text needs, up to the card's width, and five lines.
-- On a card it sits in the top half, under the "Live demo" badge, with no name, which the card shows. It never leaves its card: with too little of the card on the screen to hold it, none opens.
+- On a card it starts in the top half, under the "Live demo" badge, with no name, which the card shows. It never leaves its card: with too little of the card on the screen to hold it, none opens.
 - The pointer can move onto it; it and its card or tile count as one place. Clicking it opens that repo's Lightbox.
 - The keyboard focus opens it too, and Esc closes it. A pointer passing elsewhere gives it back.
 - A repo with no description has no window.

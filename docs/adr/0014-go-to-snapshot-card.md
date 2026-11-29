@@ -9,6 +9,7 @@
 - The Go-To gets a Preview whether or not it is also a Highlight.
 - If it has no demo, its Preview is the first large picture in its README, since a listing of its files says little about the project. Small pictures such as badges are passed over. With no such picture, it is the GitHub page as for any repo.
 - Whatever it shows, the picture is a whole 16:10 thumbnail, never cropped to the card's height.
+- The heading stays amber, as on the card the owner approved. A design review suggested a muted one, since amber also marks the keyboard focus and a Status light; it was not taken.
 
 ## Consequences
 - A newly chosen Go-To that is not a Highlight shows without a picture until the picture job has run.
