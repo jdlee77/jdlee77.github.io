@@ -198,10 +198,12 @@ h1 { font-size: clamp(3rem, 11vw, 6rem); font-weight: 560; line-height: 1; lette
 /* ---------- Go-To card ---------- */
 
 /* Smaller than a project card, so that it does not compete with the projects. */
-.go-to { display: flex; width: min(30rem, 100% - 2rem); margin-top: 1.5rem; overflow: hidden; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--panel); }
+.go-to { display: flex; width: min(30rem, 100% - 2rem); margin: 1.5rem auto 0 max(1rem, (100% - 75rem) / 2); overflow: hidden; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--panel); }
 .go-to__shot { position: relative; flex: 0 0 34%; border-right: 1px solid var(--line); background: var(--bg); }
 .go-to__shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left top; }
-.go-to__shot--whole img { object-fit: contain; object-position: center; }
+/* A picture shown whole sits in the card as a framed thumbnail. */
+.go-to__shot--whole { display: grid; place-items: center; padding: 0.625rem; background: var(--panel); }
+.go-to__shot--whole img { position: static; width: 100%; height: auto; max-height: 100%; object-fit: contain; border-radius: 6px; box-shadow: 0 0 0 1px var(--line); }
 .go-to__body { display: flex; flex: 1; flex-direction: column; gap: 0.25rem; min-width: 0; padding: 0.75rem 0.875rem; overflow-wrap: anywhere; }
 .go-to__label { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 0.75rem; }
 .go-to h2 { color: var(--amber); font-size: 0.75rem; font-weight: 500; }
