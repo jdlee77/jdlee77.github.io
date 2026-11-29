@@ -31,12 +31,6 @@ function safeUrl(value) {
 const commitText = (count) => countText(count, 'commit');
 const unitId = (unit) => `unit-${unit.name}`;
 
-function lastPush(iso) {
-  const date = parseDate(iso);
-  if (!date) return 'Unknown';
-  return element('time', { datetime: iso, title: dateFormat.format(date) }, relativeTime(date));
-}
-
 /* ---------- Shared pieces ---------- */
 
 const image = (attributes) => element('img', { decoding: 'async', ...attributes });
@@ -547,6 +541,7 @@ function openViewer(queue, repo, from, event) {
   if (byPointer) document.activeElement?.blur();
   opener = byPointer ? null : from;
   viewing = { queue, at: Math.max(0, queue.indexOf(repo)) };
+  byId('viewer-body').classList.remove('viewer__body--stepped');
   drawViewer();
   viewer.showModal();
   if (byPointer) viewer.focus(); // else the Close button keeps the focus and its ring
@@ -563,6 +558,11 @@ function step(by) {
   drawViewer();
   if (inBody) (viewer.querySelector(`[data-action="${action}"]`) ?? viewer).focus();
   viewer.scrollTop = 0;
+  // A short cross-fade, so that the change reads as moving on to the next repo.
+  const body = byId('viewer-body');
+  body.classList.remove('viewer__body--stepped');
+  void body.offsetWidth; // lets the same animation start again
+  body.classList.add('viewer__body--stepped');
 }
 
 function viewerLink(action, href, text, primary) {
@@ -600,6 +600,19 @@ function drawViewer() {
   byId('viewer-previous').disabled = queue.length < 2;
   byId('viewer-next').disabled = queue.length < 2;
 
+  // The Status row says when the last push was; no stars is not worth a row of
+  // the owner's own.
+  const stats = [
+    ['Status', element('span', { class: 'viewer__status' }, light(repo.pushed_at), lightLabel(repo.pushed_at))],
+    ['Language', repo.language || 'Not listed'],
+    repo.own && !repo.stars ? null : ['GitHub stars', element('span', {},
+      element('span', { 'aria-hidden': 'true' }, '★ '),
+      (repo.stars ?? 0).toLocaleString('en'))],
+    repo.own
+      ? ['Activity', `${commitText(repo.commits_12mo)} in the last 12 months`]
+      : ['List', repo.list],
+  ].filter(Boolean);
+
   byId('viewer-body').replaceChildren(...[
     shot,
     element('div', { class: 'viewer__head' },
@@ -613,16 +626,7 @@ function drawViewer() {
       element('span', {}, `by ${repo.owner}`)),
     noteOf(repo),
     topics,
-    statList(
-      ['Status', element('span', { class: 'viewer__status' }, light(repo.pushed_at), lightLabel(repo.pushed_at))],
-      ['Language', repo.language || 'Not listed'],
-      ['GitHub stars', element('span', {},
-        element('span', { 'aria-hidden': 'true' }, '★ '),
-        (repo.stars ?? 0).toLocaleString('en'))],
-      repo.own
-        ? ['Activity', `${commitText(repo.commits_12mo)} in the last 12 months`]
-        : ['List', repo.list],
-      ['Last push', lastPush(repo.pushed_at)]),
+    statList(...stats),
   ].filter(Boolean));
 }
 
