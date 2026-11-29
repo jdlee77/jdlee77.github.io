@@ -147,6 +147,7 @@ h1 { font-size: clamp(3rem, 11vw, 6rem); font-weight: 560; line-height: 1; lette
   .wall__column:is(:nth-child(1), :nth-child(4), :nth-child(6)) .wall__track { animation-direction: reverse; }
   .wall:has(:focus-visible) .wall__track,
   .hero--paused .wall__track,
+  .wall__column--held .wall__track,
   body:has(dialog[open]) .wall__track { animation-play-state: paused; }
   .tile img, .tile__name { transition: opacity 0.2s; }
 }
@@ -339,7 +340,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; paddin
   .card:hover .card__shot img { transform: scale(1.03); }
 }
 
-/* The description window over a card, dressed like the lightbox. It is as large
+/* The description window over a card or wall tile, dressed like the lightbox. It is as large
    as its text needs, and clicks pass through it to the card. */
 .peek { position: absolute; z-index: 15; width: max-content; overflow: hidden; pointer-events: none; border: 1px solid var(--line-strong); border-radius: 12px; background: #111214; box-shadow: 0 24px 60px -16px rgb(0 0 0 / 0.9); overflow-wrap: anywhere; }
 .peek__bar { display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.875rem; border-bottom: 1px solid var(--line); background: var(--panel); color: var(--muted); font-size: 0.8rem; }

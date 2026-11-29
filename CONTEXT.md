@@ -21,7 +21,7 @@ The close-up of one Unit or Highlight, opened from a tile or card over the page,
 _Avoid_: Viewer, modal, popup
 
 **Description window**:
-The small window with one Unit's or Highlight's description, up while the pointer or keyboard focus is on its card.
+The small window with one Unit's or Highlight's description, up while the pointer or keyboard focus is on its card or wall tile.
 _Avoid_: Tooltip, hover card, Lightbox
 
 **Demo**:

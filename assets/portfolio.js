@@ -336,9 +336,9 @@ byId('units').addEventListener('keydown', (event) => {
 
 /* ---------- Description window ---------- */
 
-// A small window holding a card's description, up while the pointer or the
-// keyboard focus is on the card. One element serves every card.
-const PEEK_DELAY = 250; // so that passing over the grid opens nothing
+// A small window holding a repo's description, up while the pointer or the
+// keyboard focus is on its card or wall tile. One element serves them all.
+const PEEK_DELAY = 250; // so that passing over the pictures opens nothing
 let peekTimer;
 
 function hidePeek() {
@@ -346,21 +346,50 @@ function hidePeek() {
   byId('peek').hidden = true;
 }
 
-// Over the top half of the card, as wide as its text up to the card's width. It
-// is moved only as far as it takes to stay on the screen.
-function showPeek(card, repo) {
+// The area the window is placed on, and how wide it may be. A card holds it. A
+// wall tile is small, tilted and may be partly outside the wall, so there the
+// window goes on the part in view and may be wider than it.
+function peekPlace(node) {
+  const box = node.getBoundingClientRect();
+  if (!node.classList.contains('tile')) return { box, widest: `min(22rem, ${box.width - 16}px)` };
+  const wall = byId('wall').getBoundingClientRect();
+  const left = Math.max(box.left, wall.left);
+  const top = Math.max(box.top, wall.top);
+  const width = Math.min(box.right, wall.right) - left;
+  const height = Math.min(box.bottom, wall.bottom) - top;
+  return { box: { left, top, width, height }, widest: 'min(18rem, 100% - 1rem)' };
+}
+
+// On wide screens a shade covers the left of the wall (portfolio.css). A tile
+// centered this far under it can hardly be seen.
+const SHADED = 0.46; // of the hero's width, from the left
+
+function isShaded(tile) {
+  const hero = byId('hero');
+  if (getComputedStyle(hero, '::before').content === 'none') return false;
+  const box = tile.getBoundingClientRect();
+  const area = hero.getBoundingClientRect();
+  return box.left + box.width / 2 < area.left + area.width * SHADED;
+}
+
+// Over the top half of the card or tile, as wide as its text up to a limit. It
+// is moved only as far as it takes to stay on the screen. It sits outside the
+// wall and the cards, so neither of them cuts it off.
+function showPeek(node, repo) {
+  if (node.classList.contains('tile') && isShaded(node)) return;
   const peek = byId('peek');
   byId('peek-bar').replaceChildren(light(repo.pushed_at), repo.name);
   byId('peek-text').textContent = descriptionOf(repo);
 
   const gap = 8;
-  const box = card.getBoundingClientRect();
-  peek.style.maxWidth = `min(22rem, ${box.width - 2 * gap}px)`;
+  const { box, widest } = peekPlace(node);
+  peek.style.maxWidth = widest;
   peek.hidden = false;
   const { offsetWidth: width, offsetHeight: height } = peek;
-  const { clientHeight } = document.documentElement;
-  const left = box.left + (box.width - width) / 2;
-  // Centered in the top half; text too tall for that starts at the card's top.
+  const { clientWidth, clientHeight } = document.documentElement;
+  const middle = box.left + (box.width - width) / 2;
+  const left = Math.max(gap, Math.min(middle, clientWidth - width - gap));
+  // Centered in the top half; text too tall for that starts at the top.
   const wanted = box.top + Math.max(gap, (box.height / 2 - height) / 2);
   const top = Math.max(gap, Math.min(wanted, clientHeight - height - gap));
   // Placed on the page, not the screen, so that it scrolls along with its card.
@@ -368,9 +397,17 @@ function showPeek(card, repo) {
   peek.style.top = `${top + window.scrollY}px`;
 }
 
-function openPeek(card, repo, delay) {
+function openPeek(node, repo, delay) {
   clearTimeout(peekTimer);
-  peekTimer = setTimeout(showPeek, delay, card, repo);
+  peekTimer = setTimeout(showPeek, delay, node, repo);
+}
+
+// A touch screen has no hover: there a tap opens the lightbox, which has the text.
+function peekAtPointer(node, repo) {
+  node.addEventListener('pointerenter', (event) => {
+    if (event.pointerType !== 'touch') openPeek(node, repo, PEEK_DELAY);
+  });
+  node.addEventListener('pointerleave', hidePeek);
 }
 
 function addPeek(card, button, repo) {
@@ -380,11 +417,7 @@ function addPeek(card, button, repo) {
   card.append(element('p', { id, class: 'sr-only' }, text));
   button.setAttribute('aria-describedby', id);
 
-  // A touch screen has no hover: there a tap opens the lightbox, which has the text.
-  card.addEventListener('pointerenter', (event) => {
-    if (event.pointerType !== 'touch') openPeek(card, repo, PEEK_DELAY);
-  });
-  card.addEventListener('pointerleave', hidePeek);
+  peekAtPointer(card, repo);
   button.addEventListener('focus', () => {
     if (!button.matches(':focus-visible')) return;
     // The window is placed by where the card is, so a smooth scroll to it is cut short.
@@ -392,6 +425,34 @@ function addPeek(card, button, repo) {
     openPeek(card, repo, 0);
   });
   button.addEventListener('blur', hidePeek);
+}
+
+// Every wall tile opens the window under the pointer, copies too, since they look
+// alike. Only a named tile, the one assistive technology and the keyboard meet,
+// carries the description.
+function addTilePeek(tile, repo, copy) {
+  const text = descriptionOf(repo);
+  if (!text) return;
+  peekAtPointer(tile, repo);
+  if (copy) return;
+  const id = `wall-${repo.name}-description`;
+  tile.append(element('span', { id, hidden: '' }, text));
+  tile.setAttribute('aria-describedby', id);
+  // The window opens after the wall has brought the tile into view (see below).
+  tile.addEventListener('focus', () => {
+    if (tile.matches(':focus-visible')) openPeek(tile, repo, 0);
+  });
+  tile.addEventListener('blur', hidePeek);
+}
+
+// The column under the pointer stands still, so that its window stays on its tile.
+function holdColumn(tile) {
+  tile.addEventListener('pointerenter', (event) => {
+    if (event.pointerType !== 'touch') tile.closest('.wall__column').classList.add('wall__column--held');
+  });
+  tile.addEventListener('pointerleave', () => {
+    tile.closest('.wall__column')?.classList.remove('wall__column--held');
+  });
 }
 
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape') hidePeek(); });
@@ -420,6 +481,8 @@ function wallTile(repo, copy) {
   });
   tile.append(img, element('span', { class: 'tile__name', 'aria-hidden': 'true' }, repo.name));
   tile.addEventListener('click', () => openViewer(collections.mine, repo, tile));
+  holdColumn(tile);
+  addTilePeek(tile, repo, copy);
   return tile;
 }
 
