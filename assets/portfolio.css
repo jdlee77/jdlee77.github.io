@@ -38,6 +38,9 @@
   html { scroll-behavior: smooth; }
   /* A wall tile moves as it takes the focus, so no scroll may still be under way. */
   html:has(.wall :focus-visible) { scroll-behavior: auto; }
+  /* A smooth scroll to a place on the short, loading page would still be under way
+     when the page scrolls to it again, and would end in the wrong spot. */
+  html:has(body[data-loading]) { scroll-behavior: auto; }
 }
 
 body {
