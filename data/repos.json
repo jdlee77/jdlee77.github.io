@@ -1,6 +1,11 @@
 {
   "owner": "jdlee77",
-  "site": {},
+  "site": {
+    "tagline": "I build things",
+    "go_to_heading": "Currently my go-to repo",
+    "units_heading": "My Projects",
+    "field_kit_heading": "Worth a look"
+  },
   "go_to": {
     "owner": "tdl338",
     "name": "chatdeck",
@@ -168,7 +173,7 @@
           "description": "Skills for Real Engineers. Straight from my .agents directory.",
           "language": "Shell",
           "homepage": "https://aihero.dev/skills",
-          "stars": 335384,
+          "stars": 335385,
           "pushed_at": "2026-11-29T14:40:08Z"
         },
         {
