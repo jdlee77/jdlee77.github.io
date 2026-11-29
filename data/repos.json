@@ -24,9 +24,10 @@
       "topics": [],
       "language": "Vue",
       "stars": 0,
-      "pushed_at": "2026-11-29T19:50:27Z",
-      "commits_12mo": 125,
+      "pushed_at": "2026-11-29T21:16:09Z",
+      "commits_12mo": 130,
       "homepage": "",
+      "pages_url": "https://jdlee77.github.io/BuzzIt/",
       "pinned": false
     },
     {
@@ -185,7 +186,7 @@
           "description": "Skills for Real Engineers. Straight from my .agents directory.",
           "language": "Shell",
           "homepage": "https://aihero.dev/skills",
-          "stars": 335451,
+          "stars": 335497,
           "pushed_at": "2026-11-29T14:40:08Z"
         },
         {
