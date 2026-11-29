@@ -2,6 +2,8 @@
 
 Changed by [0013](0013-tile-wall-and-lightbox.md): with no radar, the Go-To is a slim band above the grid.
 
+Changed by [0014](0014-go-to-snapshot-card.md): the Go-To is a card with a picture.
+
 ## Context
 The owner wants to show the one repo by someone else that they are reaching for right now, and to change it as easily as they tick a box. The Field Kit says what is recommended, not what is in use at the moment.
 

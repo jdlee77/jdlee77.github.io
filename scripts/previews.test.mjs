@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { demoUrl, filterRepos, sortRepos } from '../assets/rules.mjs';
-import { MAX_AGE, needsCapture, previewTargets, PUSHED_AGE } from './previews.mjs';
+import { MAX_AGE, needsCapture, previewTargets, PUSHED_AGE, wantedBy } from './previews.mjs';
 
 const SITE = 'https://me.github.io/';
 const repo = (name, extra = {}) => ({
@@ -67,6 +67,37 @@ test('every shown repo gets a picture target, except one with its own screenshot
     ['other/kit', 'https://kit.example/'],
   ]);
   assert.equal(targets[0].file, 'assets/previews/me--plain.jpg');
+});
+
+test('the Go-To gets a picture target, listed once if it is also a Highlight', () => {
+  const kit = repo('kit', { owner: 'Other' });
+  const keys = (data) => previewTargets({ owner: 'me', units: [], ...data }, SITE).map((one) => one.key);
+
+  assert.deepEqual(keys({ go_to: kit }), ['other/kit']);
+  assert.deepEqual(keys({ highlights: [{ repos: [kit] }], go_to: kit }), ['other/kit']);
+});
+
+test('only the Go-To asks for a README picture, and gaining or losing that retakes it', () => {
+  const kit = repo('kit', { owner: 'Other' });
+  const only = (data) => previewTargets({ owner: 'me', units: [], ...data }, SITE)[0];
+  const highlight = only({ highlights: [{ repos: [kit] }] });
+  const goTo = only({ highlights: [{ repos: [kit] }], go_to: kit });
+
+  assert.equal(highlight.readme, undefined);
+  assert.equal(goTo.readme, true);
+
+  const now = Date.parse('2026-06-01T00:00:00Z');
+  const taken = (target) => ({
+    wanted: wantedBy(target), pushed_at: target.pushed_at, taken_at: new Date(now).toISOString(),
+  });
+  const due = (target, entry) => needsCapture(target, entry, { exists: true, now });
+  assert.equal(due(goTo, taken(goTo)), false);
+  assert.equal(due(goTo, taken(highlight)), true);
+  assert.equal(due(highlight, taken(goTo)), true);
+});
+
+test('a Demo is wanted ahead of a README picture', () => {
+  assert.equal(wantedBy({ demo: 'https://a.example/', page: 'https://github.com/o/a', readme: true }), 'https://a.example/');
 });
 
 test('unsafe names and addresses never become files or page loads', () => {

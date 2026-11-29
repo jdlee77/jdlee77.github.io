@@ -1,5 +1,6 @@
 // Takes the Preview of each repo on the page: a 16:10 picture of its Demo, or of
-// its GitHub page if there is no Demo or the Demo will not load. Reads
+// its GitHub page if there is no Demo or the Demo will not load. For the Go-To, a
+// picture from its README comes before its GitHub page. Reads
 // data/repos.json; writes assets/previews/ and data/previews.json, and removes the
 // pictures of repos no longer shown. Node 22+, no dependencies, with Chrome or
 // Edge installed (set CHROME_PATH if it is not found).
@@ -16,7 +17,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { needsCapture, previewTargets } from './previews.mjs';
+import { needsCapture, previewTargets, wantedBy } from './previews.mjs';
 
 const SITE = 'https://jdlee77.github.io/';
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -34,6 +35,26 @@ const press = (text) => `[...document.querySelectorAll('button, a')]
   .find((node) => node.textContent.trim().startsWith(${JSON.stringify(text)}))?.click()`;
 // GitHub's own site menu pushes the repo down, so it is left out of the picture.
 const TRIM_GITHUB = 'document.querySelectorAll("header, .js-header-wrapper").forEach((node) => node.remove())';
+
+// Badges and icons are smaller than this, so they are passed over.
+const FIND_README_PICTURE = `(async () => {
+  const images = [...document.querySelectorAll('article.markdown-body img')];
+  images.forEach((image) => { image.loading = 'eager'; });
+  await Promise.race([
+    Promise.allSettled(images.map((image) => image.decode())),
+    new Promise((done) => setTimeout(done, 10000)),
+  ]);
+  const large = images.find((image) => image.naturalWidth >= 400 && image.naturalHeight >= 200);
+  return large ? large.currentSrc || large.src : '';
+})()`;
+const showAlone = (source) => `(() => {
+  const image = new Image();
+  image.style.cssText = 'display:block;width:100vw;height:100vh;object-fit:contain';
+  image.src = ${JSON.stringify(source)};
+  document.body.style.cssText = 'margin:0;background:#0e0f11';
+  document.body.replaceChildren(image);
+  return image.decode();
+})()`;
 
 function findBrowser() {
   const found = [
@@ -110,8 +131,20 @@ async function openBrowser() {
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 0.75, mobile: false });
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
 
-  /** Loads a page and returns its JPEG, or throws if it does not load. */
-  async function picture(url, { dismiss = [], trim = '' } = {}) {
+  const shoot = async () => {
+    const { data } = await send('Page.captureScreenshot', { format: 'jpeg', quality: 80 });
+    return Buffer.from(data, 'base64');
+  };
+
+  const evaluate = async (expression) => {
+    const { result, exceptionDetails } = await send('Runtime.evaluate',
+      { expression, awaitPromise: true, returnByValue: true });
+    if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
+    return result.value;
+  };
+
+  /** Loads a page, or throws if it does not load. */
+  async function visit(url) {
     let status = 0;
     onEvent = ({ method, params }) => {
       if (method === 'Network.responseReceived' && params.type === 'Document' && !status) {
@@ -126,6 +159,11 @@ async function openBrowser() {
     if (errorText) throw new Error(errorText);
     await wait(6000); // let the page draw
     if (status >= 400) throw new Error(`HTTP ${status}`);
+  }
+
+  /** Loads a page and returns its JPEG, or throws if it does not load. */
+  async function picture(url, { dismiss = [], trim = '' } = {}) {
+    await visit(url);
     for (const text of dismiss) {
       await send('Runtime.evaluate', { expression: press(text) });
       await wait(1200);
@@ -134,8 +172,21 @@ async function openBrowser() {
       await send('Runtime.evaluate', { expression: trim });
       await wait(500);
     }
-    const { data } = await send('Page.captureScreenshot', { format: 'jpeg', quality: 80 });
-    return Buffer.from(data, 'base64');
+    return shoot();
+  }
+
+  /**
+   * The first large picture in the README on a repo's page, whole, on the site's
+   * background; null if the README has none.
+   */
+  async function readmePicture(url) {
+    await visit(url);
+    const source = await evaluate(FIND_README_PICTURE);
+    if (!source) return null;
+    await send('Page.navigate', { url: 'about:blank' });
+    await evaluate(showAlone(source));
+    await wait(500);
+    return shoot();
   }
 
   async function close() {
@@ -144,7 +195,7 @@ async function openBrowser() {
     await rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }).catch(() => {});
   }
 
-  return { picture, close };
+  return { picture, readmePicture, close };
 }
 
 const readJson = (file, fallback) => readFile(file, 'utf8').then(JSON.parse, (error) => {
@@ -184,6 +235,14 @@ if (due.length) {
               return null;
             });
         }
+        if (!jpeg && target.readme) {
+          shows = 'readme';
+          jpeg = await browser.readmePicture(target.page)
+            .catch((error) => {
+              console.log(`Warning: README picture of ${target.key} did not load (${error.message}); using its GitHub page.`);
+              return null;
+            });
+        }
         if (!jpeg) {
           shows = 'repo';
           jpeg = await browser.picture(target.page, { trim: TRIM_GITHUB });
@@ -192,7 +251,7 @@ if (due.length) {
         previews[target.key] = {
           image: target.file,
           shows,
-          wanted: target.demo || target.page,
+          wanted: wantedBy(target),
           pushed_at: target.pushed_at,
           taken_at: new Date(now).toISOString(),
         };

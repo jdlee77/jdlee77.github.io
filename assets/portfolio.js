@@ -1,4 +1,4 @@
-// Renders data/repos.json as the tile wall, the Go-To band and the grid of Unit
+// Renders data/repos.json as the tile wall, the Go-To card and the grid of Unit
 // and Highlight cards, with the Previews listed in data/previews.json. Everything
 // arrives already in display order (see scripts/build-data.mjs). All text is set
 // as text, never as HTML.
@@ -105,19 +105,50 @@ function sinceDate(iso) {
     element('time', { datetime: iso, title: dateFormat.format(date) }, text));
 }
 
+// The picture leads where the first button does, so it is left out for keyboards
+// and assistive technology.
+function goToShot(repo, href) {
+  const picture = pictureOf(repo);
+  if (!picture || !href) return null;
+  const img = image({ src: picture.src, alt: '', width: '960', height: '600' });
+  const kind = picture.whole ? 'go-to__shot go-to__shot--whole' : 'go-to__shot';
+  const shot = element('a', { class: kind, href, tabindex: '-1', 'aria-hidden': 'true' }, img);
+  img.addEventListener('error', () => shot.remove());
+  return shot;
+}
+
 // Someone else's repo that the owner has chosen on the Checklist; hidden if none.
 function showGoTo(repo) {
   byId('go-to').hidden = !repo;
   if (!repo) return;
   const name = `${repo.owner}/${repo.name}`;
+  const demo = safeUrl(demoUrl(repo));
+  const url = safeUrl(repo.url);
+  // Plain links rather than buttons, which would draw the eye from the projects.
+  const link = (href, text) => (href
+    ? element('a', { href }, text, element('span', { class: 'sr-only' }, `: ${name}`))
+    : null);
+
+  const shot = goToShot(repo, demo || url);
+  if (shot) byId('go-to').prepend(shot);
+  const since = sinceDate(repo.since);
+  if (since) byId('go-to-title').after(since);
   byId('go-to-body').append(...[
-    element('p', { class: 'go-to__name' }, name),
+    element('div', { class: 'go-to__who' },
+      avatarOf(repo),
+      element('p', { class: 'go-to__name' }, name)),
+    descriptionLine(repo, 'go-to__blurb'),
     noteOf(repo),
-    sinceDate(repo.since),
-    safeUrl(repo.url)
-      ? element('a', { class: 'go-to__link', href: repo.url },
-          'View on GitHub', element('span', { class: 'sr-only' }, `: ${name}`))
-      : null,
+    element('p', { class: 'go-to__facts' },
+      element('span', { class: 'go-to__status' }, light(repo.pushed_at), lightLabel(repo.pushed_at)),
+      repo.language ? element('span', {}, repo.language) : null,
+      element('span', {},
+        element('span', { 'aria-hidden': 'true' }, '★ '),
+        element('span', { class: 'sr-only' }, 'GitHub stars: '),
+        (repo.stars ?? 0).toLocaleString('en'))),
+    element('p', { class: 'go-to__links' },
+      link(demo, 'Open demo'),
+      link(url, 'View on GitHub')),
   ].filter(Boolean));
 }
 
@@ -153,6 +184,10 @@ function pictureOf(repo) {
   if (safeUrl(repo.screenshot)) return { src: repo.screenshot, alt: `Screenshot of ${repo.name}` };
   const preview = previews[previewKey(repo.owner, repo.name)];
   if (!safeUrl(preview?.image)) return null;
+  if (preview.shows === 'readme') {
+    // Shown whole where a frame is not its shape: it is often a diagram.
+    return { src: preview.image, alt: `Picture from the README of ${repo.name}`, whole: true };
+  }
   return { src: preview.image, alt: `${preview.shows === 'demo' ? 'Demo' : 'GitHub'} page of ${repo.name}` };
 }
 

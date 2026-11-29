@@ -1,5 +1,7 @@
 # A tile wall and a lightbox in place of the radar
 
+Changed by [0014](0014-go-to-snapshot-card.md): the Go-To is a card with a picture.
+
 ## Context
 The owner found the radar silly and wanted a more professional page whose repo cards move like the pictures on the [herdr.dev](https://herdr.dev/) home page. The spec first described horizontal rows. A look at herdr.dev showed tilted vertical columns with the headline on the left, and the owner chose those.
 

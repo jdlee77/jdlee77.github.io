@@ -33,12 +33,12 @@ The checklist is an issue in this repo titled **Portfolio checklist**. The updat
 
 The first section of the checklist, **Go-To**, lists every public repo by someone else that you have starred, whether or not it is ticked for the Field Kit. Tick one to show it, between the top of the page and the grid, as the repo you are reaching for right now.
 
-- There is one Go-To or none. With none, the band is not shown.
+- There is one Go-To or none. With none, the card is not shown.
 - To switch, tick another; the workflow unticks the old one. If you tick several at once, the first of them in the section wins.
 - To clear it, untick it.
 - It also clears if you unstar the repo, or the repo is deleted, made private or renamed.
 - It is independent of the Field Kit: choosing it does not add or remove a card there.
-- The band shows the repo's name, your note from `notes` if you wrote one, the date you chose it and a link. The date stays while the Go-To stays the same.
+- The card shows a picture of the repo (its demo, or else the first large picture in its README, or else its GitHub page), its name, description, last push, language and stars, your note from `notes` if you wrote one, the date you chose it and links. The date stays while the Go-To stays the same.
 - The heading is `site.go_to_heading` in `projects.yml`.
 - A newly starred repo is offered here the next night, or when you run the update.
 
@@ -57,6 +57,7 @@ The first section of the checklist, **Go-To**, lists every public repo by someon
 ### Pictures
 
 - Each card shows a picture of the demo, or of the repo's GitHub page if there is no demo or it does not load. An override `screenshot` replaces it.
+- The Go-To with no demo shows the first large picture in its README, ahead of its GitHub page. To change it, change that README.
 - The update workflow takes them. A new repo shows its description until its picture arrives, a few minutes after its card.
 - A picture is retaken when the demo address changes, when the repo has been pushed and the picture is a week old, or after 30 days. To retake all of them now, [run the update](https://github.com/jdlee77/jdlee77.github.io/actions/workflows/update-repos.yml) by hand.
 - If a first-visit pop-up hides a demo, add its button text to `DISMISS` in `scripts/capture-previews.mjs`.

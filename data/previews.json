@@ -85,9 +85,9 @@
   },
   "tdl338/chatdeck": {
     "image": "assets/previews/tdl338--chatdeck.jpg",
-    "shows": "repo",
-    "wanted": "https://github.com/tdl338/chatdeck",
+    "shows": "readme",
+    "wanted": "https://github.com/tdl338/chatdeck#readme",
     "pushed_at": "2026-11-28T02:33:24Z",
-    "taken_at": "2026-11-29T17:52:13.676Z"
+    "taken_at": "2026-11-29T18:08:37.773Z"
   }
 }

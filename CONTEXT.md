@@ -25,7 +25,7 @@ The live page where a repo's project can be seen working: the Override's, else t
 _Avoid_: Homepage, preview, site
 
 **Preview**:
-The picture on a card: of the repo's Demo, or of its GitHub page if it has none or the Demo will not load. An Override screenshot takes its place.
+The picture on a card: of the repo's Demo, or of its GitHub page if it has none or the Demo will not load. The Go-To takes a picture from its README ahead of its GitHub page. An Override screenshot takes its place.
 _Avoid_: Thumbnail, screenshot (that is the Override)
 
 **Activity**:
@@ -73,9 +73,9 @@ Someone else's repo that the owner recommends by ticking it. It has a Status lig
 _Avoid_: Starred project (not every star is shown), Unit
 
 **Note**:
-The owner's written reason for recommending someone else's repo, shown on its Highlight and on the Go-To band. A Highlight with a Note is shown ahead of those without.
+The owner's written reason for recommending someone else's repo, shown on its Highlight and on the Go-To card. A Highlight with a Note is shown ahead of those without.
 _Avoid_: Review, comment, Override
 
 **Go-To**:
-The one repo by someone else that the owner is reaching for right now, chosen on the Checklist from their stars and shown in a band above the Gallery with the date it was chosen. There is at most one, and it need not be a Highlight.
+The one repo by someone else that the owner is reaching for right now, chosen on the Checklist from their stars and shown on a card above the Gallery with its Preview and the date it was chosen. There is at most one, and it need not be a Highlight.
 _Avoid_: Favorite, featured repo, pick of the week
