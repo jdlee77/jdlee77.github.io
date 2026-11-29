@@ -340,29 +340,45 @@ byId('units').addEventListener('keydown', (event) => {
 // A small window holding a repo's description, up while the pointer or the
 // keyboard focus is on its card or wall tile. One element serves them all.
 const PEEK_DELAY = 250; // so that passing over the pictures opens nothing
+const PEEK_WARM = 400; // moving on this soon after one closes, the next opens at once
 let peekTimer;
+let peekClosedAt = -Infinity;
 
 function hidePeek() {
   clearTimeout(peekTimer);
+  if (!byId('peek').hidden) peekClosedAt = performance.now();
   byId('peek').hidden = true;
+  document.querySelector('.tile--peeking')?.classList.remove('tile--peeking');
 }
 
-// The area the window is placed on, and how wide it may be. A card holds it. A
-// wall tile is small, tilted and may be partly outside the wall, so there the
-// window goes on the part in view and may be wider than it.
-function peekPlace(node) {
-  const box = node.getBoundingClientRect();
-  if (!node.classList.contains('tile')) return { box, widest: `min(22rem, ${box.width - 16}px)` };
+const CARD_INSET = 12; // from a card's left edge
+const BADGE_ROOM = 44; // from its top, clear of the "Live demo" badge
+
+// The part of a wall tile inside the wall.
+function inWall(tile) {
+  const box = tile.getBoundingClientRect();
   const wall = byId('wall').getBoundingClientRect();
   const left = Math.max(box.left, wall.left);
   const top = Math.max(box.top, wall.top);
-  const width = Math.min(box.right, wall.right) - left;
-  const height = Math.min(box.bottom, wall.bottom) - top;
-  return { box: { left, top, width, height }, widest: 'min(18rem, 100% - 1rem)' };
+  return {
+    wall,
+    left,
+    top,
+    width: Math.min(box.right, wall.right) - left,
+    height: Math.min(box.bottom, wall.bottom) - top,
+  };
 }
 
-// On wide screens a shade covers the left of the wall (portfolio.css). A tile
-// centered this far under it can hardly be seen.
+// The wall fades out at its top and bottom, and on wide screens a shade covers its
+// left (portfolio.css). A tile centered this far into either can hardly be seen.
+const FADE_TOP = 0.15; // of the wall's height
+const FADE_BOTTOM = 0.18;
+
+function isFaded(tile) {
+  const { wall, top, height } = inWall(tile);
+  const middle = top + height / 2;
+  return middle < wall.top + wall.height * FADE_TOP || middle > wall.bottom - wall.height * FADE_BOTTOM;
+}
 const SHADED = 0.4; // of the hero's width, from the left
 
 function isShaded(tile) {
@@ -373,25 +389,32 @@ function isShaded(tile) {
   return box.left + box.width / 2 < area.left + area.width * SHADED;
 }
 
-// Over the top half of the card or tile, as wide as its text up to a limit. It
-// is moved only as far as it takes to stay on the screen. It sits outside the
-// wall and the cards, so neither of them cuts it off.
+// In the top half of the card or tile, as wide as its text up to a limit. On a
+// card it starts under the badge and needs no name, which the card shows. A tile
+// is small, so its window is centered on the part in view, may be wider than it,
+// and is named. It is moved only as far as it takes to stay on the screen, and
+// sits outside the wall and the cards, so neither of them cuts it off.
 function showPeek(node, repo) {
-  if (node.classList.contains('tile') && isShaded(node)) return;
+  const onTile = node.classList.contains('tile');
+  if (onTile && (isShaded(node) || isFaded(node))) return;
   const peek = byId('peek');
+  peek.classList.toggle('peek--card', !onTile);
   byId('peek-bar').replaceChildren(light(repo.pushed_at), repo.name);
   byId('peek-text').textContent = descriptionOf(repo);
 
   const gap = 8;
-  const { box, widest } = peekPlace(node);
-  peek.style.maxWidth = widest;
+  const box = onTile ? inWall(node) : node.getBoundingClientRect();
+  peek.style.maxWidth = onTile
+    ? 'min(18rem, 100% - 1rem)'
+    : `min(22rem, ${box.width - 2 * CARD_INSET}px)`;
   peek.hidden = false;
+  if (onTile) node.classList.add('tile--peeking'); // its own name tag would stick out
   const { offsetWidth: width, offsetHeight: height } = peek;
   const { clientWidth, clientHeight } = document.documentElement;
-  const middle = box.left + (box.width - width) / 2;
-  const left = Math.max(gap, Math.min(middle, clientWidth - width - gap));
-  // Centered in the top half; text too tall for that starts at the top.
-  const wanted = box.top + Math.max(gap, (box.height / 2 - height) / 2);
+  const wantedLeft = onTile ? box.left + (box.width - width) / 2 : box.left + CARD_INSET;
+  const left = Math.max(gap, Math.min(wantedLeft, clientWidth - width - gap));
+  // On a tile, centered in the top half, or from the top if too tall for that.
+  const wanted = box.top + (onTile ? Math.max(gap, (box.height / 2 - height) / 2) : BADGE_ROOM);
   const top = Math.max(gap, Math.min(wanted, clientHeight - height - gap));
   // Placed on the page, not the screen, so that it scrolls along with its card.
   peek.style.left = `${left + window.scrollX}px`;
@@ -406,7 +429,9 @@ function openPeek(node, repo, delay) {
 // A touch screen has no hover: there a tap opens the lightbox, which has the text.
 function peekAtPointer(node, repo) {
   node.addEventListener('pointerenter', (event) => {
-    if (event.pointerType !== 'touch') openPeek(node, repo, PEEK_DELAY);
+    if (event.pointerType === 'touch') return;
+    const warm = performance.now() - peekClosedAt < PEEK_WARM;
+    openPeek(node, repo, warm ? 0 : PEEK_DELAY);
   });
   node.addEventListener('pointerleave', hidePeek);
 }
