@@ -2,9 +2,11 @@
 // token (the nightly Action's built-in one is enough). Lists are a GitHub public
 // preview (docs/adr/0008).
 
+import { websiteField } from './build-data.mjs';
+
 const REPO_FIELDS = `
   fragment repoFields on Repository {
-    name url description isPrivate stargazerCount pushedAt createdAt
+    name url description homepageUrl isPrivate stargazerCount pushedAt createdAt
     owner { login }
     primaryLanguage { name }
   }`;
@@ -52,6 +54,7 @@ const toRepo = (node) => ({
   url: node.url,
   description: node.description ?? '',
   language: node.primaryLanguage?.name ?? '',
+  ...websiteField(node.homepageUrl),
   stars: node.stargazerCount ?? 0,
   pushed_at: node.pushedAt ?? node.createdAt, // the page needs a date
 });

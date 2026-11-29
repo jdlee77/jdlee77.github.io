@@ -1,0 +1,93 @@
+{
+  "jdlee77/calendar": {
+    "image": "assets/previews/jdlee77--calendar.jpg",
+    "shows": "demo",
+    "wanted": "https://jdlee77.github.io/calendar/",
+    "pushed_at": "2026-11-12T01:17:28Z",
+    "taken_at": "2026-11-29T00:44:02.529Z"
+  },
+  "jdlee77/coastal-watch": {
+    "image": "assets/previews/jdlee77--coastal-watch.jpg",
+    "shows": "demo",
+    "wanted": "https://jdlee77.github.io/coastal-watch/",
+    "pushed_at": "2026-11-25T23:56:49Z",
+    "taken_at": "2026-11-29T00:44:02.529Z"
+  },
+  "jdlee77/esf2bingo": {
+    "image": "assets/previews/jdlee77--esf2bingo.jpg",
+    "shows": "demo",
+    "wanted": "https://jdlee77.github.io/esf2bingo/",
+    "pushed_at": "2026-11-26T02:20:45Z",
+    "taken_at": "2026-11-29T00:44:02.529Z"
+  },
+  "jdlee77/lonewolf": {
+    "image": "assets/previews/jdlee77--lonewolf.jpg",
+    "shows": "repo",
+    "wanted": "https://github.com/jdlee77/lonewolf",
+    "pushed_at": "2026-11-16T04:35:26Z",
+    "taken_at": "2026-11-29T00:44:02.529Z"
+  },
+  "jdlee77/meshpod": {
+    "image": "assets/previews/jdlee77--meshpod.jpg",
+    "shows": "repo",
+    "wanted": "https://github.com/jdlee77/MeshPod",
+    "pushed_at": "2025-09-04T05:07:52Z",
+    "taken_at": "2026-11-29T00:44:02.529Z"
+  },
+  "jdlee77/pacesnap": {
+    "image": "assets/previews/jdlee77--pacesnap.jpg",
+    "shows": "demo",
+    "wanted": "https://jdlee77.github.io/pacesnap/",
+    "pushed_at": "2026-11-28T16:50:09Z",
+    "taken_at": "2026-11-29T00:44:02.529Z"
+  },
+  "jdlee77/scanit": {
+    "image": "assets/previews/jdlee77--scanit.jpg",
+    "shows": "demo",
+    "wanted": "https://jdlee77.github.io/scanit/",
+    "pushed_at": "2026-11-26T23:46:56Z",
+    "taken_at": "2026-11-29T00:44:02.529Z"
+  },
+  "jdlee77/voice-auth": {
+    "image": "assets/previews/jdlee77--voice-auth.jpg",
+    "shows": "demo",
+    "wanted": "https://jdlee77.github.io/Voice-Auth/",
+    "pushed_at": "2026-11-26T00:25:03Z",
+    "taken_at": "2026-11-29T00:44:02.529Z"
+  },
+  "jdlee77/waswic": {
+    "image": "assets/previews/jdlee77--waswic.jpg",
+    "shows": "repo",
+    "wanted": "https://github.com/jdlee77/waswic",
+    "pushed_at": "2026-11-16T20:55:32Z",
+    "taken_at": "2026-11-29T00:44:02.529Z"
+  },
+  "joshuafuller/atak-maps": {
+    "image": "assets/previews/joshuafuller--atak-maps.jpg",
+    "shows": "demo",
+    "wanted": "https://joshuafuller.github.io/ATAK-Maps/",
+    "pushed_at": "2026-11-28T09:15:06Z",
+    "taken_at": "2026-11-29T00:44:02.529Z"
+  },
+  "mattpocock/skills": {
+    "image": "assets/previews/mattpocock--skills.jpg",
+    "shows": "demo",
+    "wanted": "https://aihero.dev/skills",
+    "pushed_at": "2026-11-27T17:07:54Z",
+    "taken_at": "2026-11-29T00:44:02.529Z"
+  },
+  "paulmandal/atak-forwarder": {
+    "image": "assets/previews/paulmandal--atak-forwarder.jpg",
+    "shows": "repo",
+    "wanted": "https://github.com/paulmandal/atak-forwarder",
+    "pushed_at": "2024-01-28T12:57:10Z",
+    "taken_at": "2026-11-29T00:44:02.529Z"
+  },
+  "tdl338/chatdeck": {
+    "image": "assets/previews/tdl338--chatdeck.jpg",
+    "shows": "repo",
+    "wanted": "https://github.com/tdl338/chatdeck",
+    "pushed_at": "2026-11-28T02:33:24Z",
+    "taken_at": "2026-11-29T00:44:02.529Z"
+  }
+}

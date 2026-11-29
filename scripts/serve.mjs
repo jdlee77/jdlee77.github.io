@@ -13,6 +13,7 @@ const port = Number(process.argv[2] ?? 8000);
 
 const TYPES = {
   '.css': 'text/css', '.html': 'text/html', '.js': 'text/javascript',
+  '.mjs': 'text/javascript', '.woff2': 'font/woff2',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp',
   '.ico': 'image/x-icon', '.xml': 'application/xml', '.md': 'text/plain',

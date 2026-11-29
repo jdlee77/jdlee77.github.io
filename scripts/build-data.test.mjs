@@ -191,3 +191,9 @@ test('rejects what it does not understand', () => {
     assert.throws(() => parseProjectsYaml(text), /projects\.yml/, text);
   }
 });
+
+test('a repo with GitHub Pages carries that address; others do not', () => {
+  const data = build([repo('paged', 2, undefined, { has_pages: true }), repo('plain', 1)]);
+  assert.equal(data.units[0].pages_url, 'https://jdlee77.github.io/paged/');
+  assert.equal('pages_url' in data.units[1], false);
+});

@@ -25,7 +25,7 @@ test('follows both kinds of pages and leaves out private entries', async () => {
     if (variables.id) return { node: { items: page([node('a', 'second', { pushedAt: null })]) } };
     if (variables.after === null) {
       return { user: { lists: page([
-        list('One', page([node('a', 'first'), node('a', 'secret', { isPrivate: true }), {}], 'items-2')),
+        list('One', page([node('a', 'first', { homepageUrl: 'first.example' }), node('a', 'secret', { isPrivate: true }), {}], 'items-2')),
         list('Mine', page([node('a', 'x')]), { isPrivate: true }),
       ], 'lists-2') } };
     }
@@ -36,6 +36,7 @@ test('follows both kinds of pages and leaves out private entries', async () => {
 
   assert.deepEqual(lists.map((entry) => entry.name), ['One', 'Two']);
   assert.deepEqual(lists[0].repos.map((repo) => repo.name), ['first', 'second']);
+  assert.equal(lists[0].repos[0].homepage, 'https://first.example');
   assert.deepEqual(lists[0].repos[1], {
     owner: 'a',
     name: 'second',
@@ -46,6 +47,7 @@ test('follows both kinds of pages and leaves out private entries', async () => {
     pushed_at: '2020-01-01T00:00:00Z',
   });
   assert.equal(lists[0].description, '');
+  assert.equal('homepage' in lists[0].repos[1], false);
   assert.deepEqual(calls.map((v) => v.id ?? v.after), [null, 'One', 'lists-2']);
 });
 

@@ -43,6 +43,15 @@ export function homepageLink(value) {
   return `https://${text.replace(/^\/+/, '')}`;
 }
 
+/** Where GitHub Pages publishes one of the owner's repos (not the site's own repo). */
+const pagesUrl = (owner, name) => `https://${lower(owner)}.github.io/${name}/`;
+
+/** The `homepage` field of someone else's repo: its website, only if it has one. */
+export function websiteField(value) {
+  const homepage = homepageLink(value);
+  return homepage ? { homepage } : {};
+}
+
 function overrideFields(fields, where) {
   const result = {};
   if (fields.blurb) result.blurb = fields.blurb;
@@ -88,6 +97,7 @@ export function buildData({ repos, lists = [], stars = [], ticked, goTo, config,
       pushed_at,
       commits_12mo: repo.commits_12mo,
       homepage: homepageLink(repo.homepage),
+      ...(repo.has_pages ? { pages_url: pagesUrl(owner, repo.name) } : {}),
       pinned: pin !== undefined,
       ...overrideFields(overrides.get(lower(repo.name)) ?? {}, `overrides.${repo.name}`),
     }));

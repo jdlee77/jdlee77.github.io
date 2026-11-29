@@ -11,7 +11,7 @@
 // leaves data/repos.json untouched.
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { buildData, configWarnings, selectRepos } from './build-data.mjs';
+import { buildData, configWarnings, selectRepos, websiteField } from './build-data.mjs';
 import {
   checklistSections, findChecklist, parseChecklist, parseGoToTicks, renderChecklist, repoKey, resolveTicks,
   saveChecklist,
@@ -75,6 +75,7 @@ async function listStars() {
     url: repo.html_url,
     description: repo.description ?? '',
     language: repo.language ?? '',
+    ...websiteField(repo.homepage),
     stars: repo.stargazers_count ?? 0,
     pushed_at: repo.pushed_at ?? repo.created_at,
   }));

@@ -63,23 +63,93 @@ jobs:
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
       # A push made with GITHUB_TOKEN does not start a Pages build, so request one.
-      # It retries because the build from the owner's own push may still be running.
-      # A failed request only warns: the data is already committed. Manual runs
-      # always request a build, which recovers from an earlier failure.
+      # Manual runs always request a build, which recovers from an earlier failure.
       - name: Publish to GitHub Pages
         if: steps.commit.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        run: bash scripts/request-pages-build.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # Takes pictures of the repos' pages, after the data is published so that a
+  # slow or broken page never holds it back. The browser opens other people's
+  # websites, so this job can read the repo but not change it.
+  previews:
+    needs: update
+    permissions:
+      contents: read
+    concurrency:
+      group: update-repo-previews
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      changed: ${{ steps.changes.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      # A run by hand retakes every picture.
+      - name: Take pictures
+        run: node scripts/capture-previews.mjs ${{ github.event_name == 'workflow_dispatch' && '--all' || '' }}
+
+      - name: See what changed
+        id: changes
         run: |
-          for attempt in 1 2 3; do
-            if curl --fail-with-body -sS -X POST \
-              -H "Authorization: Bearer $GH_TOKEN" \
-              -H "Accept: application/vnd.github+json" \
-              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/pages/builds"
-            then
-              exit 0
-            fi
-            echo
-            if [ "$attempt" -lt 3 ]; then sleep 60; fi
-          done
-          echo "::warning::Pages build request failed, so the site may show older data. Check that Settings > Pages deploys from a branch (main), then run this workflow again."
+          if [ -n "$(git status --porcelain -- assets/previews data/previews.json)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/upload-artifact@v7
+        if: steps.changes.outputs.changed == 'true'
+        with:
+          name: previews
+          path: |
+            assets/previews/*.jpg
+            data/previews.json
+          retention-days: 1
+
+  publish-previews:
+    needs: previews
+    if: needs.previews.outputs.changed == 'true'
+    permissions:
+      contents: write # commit the pictures
+      pages: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: previews
+          path: ${{ runner.temp }}/previews
+
+      # Only pictures and their list are taken from the artifact.
+      - name: Commit the pictures
+        run: |
+          mkdir -p assets/previews
+          rm -f assets/previews/*.jpg
+          find "$RUNNER_TEMP/previews/assets/previews" -maxdepth 1 -type f -name '*.jpg' -exec cp {} assets/previews/ \;
+          cp "$RUNNER_TEMP/previews/data/previews.json" data/previews.json
+          git add -A assets/previews data/previews.json
+          if git diff --cached --quiet; then
+            echo "No change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(data): refresh repo pictures"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push
+
+      - name: Publish to GitHub Pages
+        run: bash scripts/request-pages-build.sh
         env:
           GH_TOKEN: ${{ github.token }}
