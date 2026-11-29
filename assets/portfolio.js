@@ -221,8 +221,9 @@ function galleryCard(repo, queue, heading) {
   const id = cardId(repo);
   const titleId = `${id}-title`;
   const picture = pictureOf(repo);
-  // Stands in for a missing picture, with the description if there is one.
-  const placeholder = () => element('p', { class: 'card__noshot' }, descriptionOf(repo));
+  // Stands in for a missing picture, with the description if there is one. The
+  // card also holds that as text, so this copy is not read out as well.
+  const placeholder = () => element('p', { class: 'card__noshot', 'aria-hidden': 'true' }, descriptionOf(repo));
 
   let shot = placeholder();
   if (picture) {
