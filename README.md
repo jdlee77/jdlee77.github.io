@@ -51,8 +51,8 @@ The first section of the checklist, **Go-To**, lists every public repo by someon
 ## The grid
 
 - Two collections, **Projects** and **Worth a look** (your Field Kit), with a **Live demos** filter, search (`/` while you are in the grid) and sorting.
-- Pointing at a card or a picture in the wall at the top, or reaching it by keyboard, pops up a small window with its description; the column of that picture stands still. Esc closes it. Touch screens have none.
-- Selecting a picture or a card opens it large, with the description, language, stars, activity, status and links. The arrow keys move between repos and Esc closes. A repo with no description shows none; add one on GitHub or as a `blurb` override.
+- Pointing at a card or a picture in the wall at the top, or reaching it by keyboard, pops up a small window with its description; the column of that picture stands still. Clicking the window opens the repo large, and Esc closes the window. Long descriptions are cut short in it. Touch screens have none.
+- Selecting a picture or a card opens it large, with the description, status, language, stars, activity and links. The arrow keys move between repos and Esc closes. A repo with no description shows none; add one on GitHub or as a `blurb` override.
 - A card marked **Live demo** has a demo: your `demo` override, else the website set on GitHub, else, for your repos, GitHub Pages.
 
 ### Pictures

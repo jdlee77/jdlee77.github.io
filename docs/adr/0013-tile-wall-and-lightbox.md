@@ -4,6 +4,8 @@ Changed by [0014](0014-go-to-snapshot-card.md): the Go-To is a card with a pictu
 
 Extended by [0015](0015-description-window.md): wall tiles pop up their description.
 
+Changed by [0017](0017-second-look.md): the wall, the cards and the lightbox after a design review.
+
 ## Context
 The owner found the radar silly and wanted a more professional page whose repo cards move like the pictures on the [herdr.dev](https://herdr.dev/) home page. The spec first described horizontal rows. A look at herdr.dev showed tilted vertical columns with the headline on the left, and the owner chose those.
 
