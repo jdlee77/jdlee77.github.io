@@ -28,6 +28,7 @@ const pictures = join(root, 'assets/previews');
 // First-visit pop-ups that would hide a Demo: the buttons to press, by their text.
 const DISMISS = {
   'jdlee77/pacesnap': ['Just show me a finished sample plan'],
+  'jdlee77/pacesnap_corperate': ['Just show me a finished sample plan'],
   'jdlee77/voice-auth': ['Skip, I know the tool'],
   'jdlee77/scanit': ['Not now', 'Dismiss'],
 };
@@ -168,6 +169,8 @@ async function openBrowser() {
       await send('Runtime.evaluate', { expression: press(text) });
       await wait(1200);
     }
+    // PACE Snap then says what it loaded, in a note that stays for 8 seconds.
+    if (dismiss.length) await wait(8000);
     if (trim) {
       await send('Runtime.evaluate', { expression: trim });
       await wait(500);
