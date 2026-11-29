@@ -1,5 +1,7 @@
 # The Go-To repo is chosen on the checklist
 
+Changed by [0013](0013-tile-wall-and-lightbox.md): with no radar, the Go-To is a slim band above the grid.
+
 ## Context
 The owner wants to show the one repo by someone else that they are reaching for right now, and to change it as easily as they tick a box. The Field Kit says what is recommended, not what is in use at the moment.
 

@@ -1,5 +1,7 @@
 # A picture Gallery in a near-black look
 
+Changed by [0013](0013-tile-wall-and-lightbox.md): the radar is removed, a tile wall heads the page, the viewer is a lightbox and the wording is plain. The pictures, the look and the update jobs stand.
+
 ## Context
 The owner wanted the repo tiles to look like [herdr.dev's Gallery](https://herdr.dev/gallery/): a picture of each project. Three layouts were prototyped on the live page (a card grid, a ranked list beside a large picture, and drifting rows of pictures), in both the old green look and herdr's. The owner chose the card grid with herdr's look.
 

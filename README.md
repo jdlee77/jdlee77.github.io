@@ -1,6 +1,6 @@
 # jdlee77.github.io
 
-Jon Lee's portfolio at [jdlee77.github.io](https://jdlee77.github.io/): the projects published on GitHub as [`jdlee77`](https://github.com/jdlee77), most active first, with a radar that has one blip per repo, the **Go-To** repo of the moment under it, and a **Gallery** of picture cards: the owner's projects, and a **Field Kit** of other people's projects worth a look.
+Jon Lee's portfolio at [jdlee77.github.io](https://jdlee77.github.io/): the projects published on GitHub as [`jdlee77`](https://github.com/jdlee77), under a wall of drifting pictures of them, then the **Go-To** repo of the moment and a grid of picture cards: the owner's projects, most active first, and the **Field Kit** of other people's projects worth a look.
 
 Plain HTML, CSS and JavaScript. No framework, no build step, no dependencies.
 
@@ -9,7 +9,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no dependencies.
 | To change | Do this | Goes live |
 | --- | --- | --- |
 | **Which repos appear**, yours and starred | Tick or untick them on the [checklist](https://github.com/jdlee77/jdlee77.github.io/issues?q=is%3Aissue+Portfolio+checklist+in%3Atitle) | Within a few minutes |
-| **Your Go-To**, the one starred repo shown under the radar | Tick it under **Go-To** at the top of the [checklist](https://github.com/jdlee77/jdlee77.github.io/issues?q=is%3Aissue+Portfolio+checklist+in%3Atitle) | Within a few minutes |
+| **Your Go-To**, the one starred repo you are reaching for | Tick it under **Go-To** at the top of the [checklist](https://github.com/jdlee77/jdlee77.github.io/issues?q=is%3Aissue+Portfolio+checklist+in%3Atitle) | Within a few minutes |
 | Which heading a starred repo sits under | File it in one of [your Lists](https://github.com/jdlee77?tab=stars) | Overnight, or when you [run the update](https://github.com/jdlee77/jdlee77.github.io/actions/workflows/update-repos.yml) |
 | Notes, List order, tagline, headings (the Go-To's too), pins, blurbs, demo links, screenshots | [Edit `projects.yml`](https://github.com/jdlee77/jdlee77.github.io/edit/main/projects.yml) and commit to `main` | Within a few minutes |
 
@@ -31,21 +31,27 @@ The checklist is an issue in this repo titled **Portfolio checklist**. The updat
 
 ## The Go-To
 
-The first section of the checklist, **Go-To**, lists every public repo by someone else that you have starred, whether or not it is ticked for the Field Kit. Tick one to show it under the radar as the repo you are reaching for right now.
+The first section of the checklist, **Go-To**, lists every public repo by someone else that you have starred, whether or not it is ticked for the Field Kit. Tick one to show it, between the top of the page and the grid, as the repo you are reaching for right now.
 
-- There is one Go-To or none. With none, the panel is not shown.
+- There is one Go-To or none. With none, the band is not shown.
 - To switch, tick another; the workflow unticks the old one. If you tick several at once, the first of them in the section wins.
 - To clear it, untick it.
 - It also clears if you unstar the repo, or the repo is deleted, made private or renamed.
 - It is independent of the Field Kit: choosing it does not add or remove a card there.
-- The panel shows the repo's description, language, stars, status light, your note from `notes` if you wrote one, and the date you chose it. The date stays while the Go-To stays the same.
+- The band shows the repo's name, your note from `notes` if you wrote one, the date you chose it and a link. The date stays while the Go-To stays the same.
 - The heading is `site.go_to_heading` in `projects.yml`.
 - A newly starred repo is offered here the next night, or when you run the update.
 
-## The Gallery
+## The top of the page
 
-- Two collections, **My repos** and **Field Kit**, with a **Live demos** filter, search (`/` while you are in the Gallery) and sorting.
-- Selecting a card or a radar blip opens the repo's details. The arrow keys move between repos and Esc closes.
+- Your name, tagline and totals: projects (your ticked repos and manual cards), commits in the last 12 months, and languages.
+- Beside them (below them on a phone), tilted columns of pictures of your ticked repos drift up and down. Only repos with a picture appear, repeated to fill the columns. Field Kit repos never do.
+- The pictures stop under the pointer, while the keyboard is in them and on **Pause motion**. They stay still for visitors who ask for reduced motion.
+
+## The grid
+
+- Two collections, **Projects** and **Worth a look** (your Field Kit), with a **Live demos** filter, search (`/` while you are in the grid) and sorting.
+- Selecting a picture or a card opens it large, with the description, language, stars, activity, status and links. The arrow keys move between repos and Esc closes.
 - A card marked **Live demo** has a demo: your `demo` override, else the website set on GitHub, else, for your repos, GitHub Pages.
 
 ### Pictures
@@ -64,7 +70,7 @@ The first section of the checklist, **Go-To**, lists every public repo by someon
 
 ## How your own cards are ordered
 
-This is the **Most active** order, shown first.
+This is the **Most active** order, which the **Projects** grid shows first.
 
 1. Pinned repos, in the order you pin them.
 2. Then by commits in the last 12 months, most first.
@@ -78,10 +84,10 @@ Every ticked repo of yours gets a card. Status lights show only the last push: g
 # Page text. Leave a line out to keep the default.
 site:
   tagline: "One sentence about you."
-  go_to_heading: "Go-To // what I'm reaching for right now"
-  units_heading: My repos
-  field_kit_heading: Field Kit
-  station_heading: On station
+  go_to_heading: Currently reaching for
+  units_heading: Projects
+  field_kit_heading: Worth a look
+  station_heading: Live on this site
 
 # Field Kit Lists, by the names shown on GitHub.
 list_order:
@@ -119,7 +125,7 @@ manual:
 - Put a value in quotes if it contains `: ` or ` #`.
 - `screenshot` and `demo` take an `https://` address or a path in this repo. Commit screenshot files here.
 - A repo's demo link comes from `demo`, or else from the website set on GitHub, or else from its GitHub Pages.
-- `units_heading` and `field_kit_heading` name the Gallery's two collections.
+- `units_heading` and `field_kit_heading` name the grid's two collections; `station_heading` names the section of manual cards.
 - Only these keys and fields are read. Anything else stops the update.
 
 ## The update workflow

@@ -9,8 +9,16 @@ The portfolio's presentation of one of the owner's projects, usually one repo. "
 _Avoid_: Tile, entry, panel
 
 **Gallery**:
-The section of the portfolio where Units and Highlights are shown as picture cards, in two collections: the owner's Units and the Field Kit.
-_Avoid_: Grid, showcase, wall
+The grid on the portfolio where Units and Highlights are shown as picture cards, in two collections: the owner's Units (in Activity rank order) and the Field Kit.
+_Avoid_: Showcase, wall
+
+**Tile wall**:
+The columns of drifting pictures at the top of the portfolio, one tile per copy of a Unit's Preview. It decorates and opens the Lightbox; the Gallery is the list. Highlights are not in it.
+_Avoid_: Gallery, marquee, carousel
+
+**Lightbox**:
+The close-up of one Unit or Highlight, opened from a tile or card over the page, which steps on to the others.
+_Avoid_: Viewer, modal, popup
 
 **Demo**:
 The live page where a repo's project can be seen working: the Override's, else the website set on GitHub, else, for the owner's repos, GitHub Pages.
@@ -37,7 +45,7 @@ The list on GitHub of every repo that could be shown, where the owner ticks the 
 _Avoid_: Settings, hide list, issue
 
 **Ticked**:
-A repo the owner has chosen on the Checklist to show as a Unit or Highlight. An unticked repo gets no Unit, Radar blip or Highlight, even if Pinned or in a List. Choosing the Go-To is a separate tick that does not make a repo Ticked.
+A repo the owner has chosen on the Checklist to show as a Unit or Highlight. An unticked repo gets no Unit or Highlight, even if Pinned or in a List. Choosing the Go-To is a separate tick that does not make a repo Ticked.
 _Avoid_: Hidden, enabled, selected
 
 **Override**:
@@ -45,11 +53,11 @@ Owner-written details for one repo (blurb, screenshot, demo, emoji) that add to 
 _Avoid_: Metadata, config
 
 **Manual Unit**:
-A Unit the owner writes by hand for a project that has no repo of its own in the portfolio. It has no Activity, Status light or Radar blip, and is shown apart from the ranked Units.
+A Unit the owner writes by hand for a project that has no repo of its own in the portfolio. It has no Activity or Status light, is not in the Tile wall, and is shown apart from the ranked Units.
 _Avoid_: Featured card, pinned card
 
 **Status light**:
-The indicator on a Unit, Highlight or Go-To of how recently its repo was pushed: green within 30 days, yellow within 12 months, gray if older. It reflects recency only, not Activity.
+The indicator on a Unit or Highlight of how recently its repo was pushed: green within 30 days, yellow within 12 months, gray if older. It reflects recency only, not Activity.
 _Avoid_: Health, build status
 
 **Field Kit**:
@@ -61,17 +69,13 @@ A public GitHub star list of the owner's. It does not decide what is shown; it g
 _Avoid_: Category, tag, collection
 
 **Highlight**:
-Someone else's repo that the owner recommends by ticking it. It has a Status light but no Activity, Activity rank or Radar blip.
+Someone else's repo that the owner recommends by ticking it. It has a Status light but no Activity or Activity rank.
 _Avoid_: Starred project (not every star is shown), Unit
 
 **Note**:
-The owner's written reason for recommending someone else's repo, shown on its Highlight and on the Go-To. A Highlight with a Note is shown ahead of those without.
+The owner's written reason for recommending someone else's repo, shown on its Highlight and on the Go-To band. A Highlight with a Note is shown ahead of those without.
 _Avoid_: Review, comment, Override
 
 **Go-To**:
-The one repo by someone else that the owner is reaching for right now, chosen on the Checklist from their stars and shown under the radar with the date it was chosen. There is at most one, and it need not be a Highlight. It has no Radar blip.
+The one repo by someone else that the owner is reaching for right now, chosen on the Checklist from their stars and shown in a band above the Gallery with the date it was chosen. There is at most one, and it need not be a Highlight.
 _Avoid_: Favorite, featured repo, pick of the week
-
-**Radar blip**:
-The mark for one repo on the radar; the higher its Activity, the closer it sits to the center. Selecting it opens that repo's Unit.
-_Avoid_: Dot, node, marker
