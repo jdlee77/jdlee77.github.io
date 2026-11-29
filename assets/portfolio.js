@@ -545,14 +545,19 @@ function openViewer(queue, repo, from) {
 function step(by) {
   const { length } = viewing.queue;
   viewing.at = (viewing.at + by + length) % length;
+  // A focused link is about to be replaced. Focus left on the body would stop the
+  // arrow keys, so it goes to the same link of the next repo, or the lightbox.
+  const inBody = byId('viewer-body').contains(document.activeElement);
+  const action = inBody ? document.activeElement.dataset.action : undefined;
   drawViewer();
+  if (inBody) (viewer.querySelector(`[data-action="${action}"]`) ?? viewer).focus();
   viewer.scrollTop = 0;
 }
 
-function viewerLink(href, text, primary) {
+function viewerLink(action, href, text, primary) {
   if (!safeUrl(href)) return null;
   const kind = primary ? 'button button--primary' : 'button';
-  return element('a', { class: kind, href, target: '_blank', rel: 'noopener' },
+  return element('a', { class: kind, href, target: '_blank', rel: 'noopener', 'data-action': action },
     text,
     element('span', { 'aria-hidden': 'true' }, ' ↗'),
     element('span', { class: 'sr-only' }, ' (opens in a new tab)'));
@@ -589,8 +594,8 @@ function drawViewer() {
     element('div', { class: 'viewer__head' },
       element('h2', { id: 'viewer-title' }, emojiOf(repo), repo.name),
       element('p', { class: 'viewer__actions' },
-        viewerLink(demo, 'Open demo', true),
-        viewerLink(repo.url, 'View on GitHub', !demo))),
+        viewerLink('demo', demo, 'Open demo', true),
+        viewerLink('repo', repo.url, 'View on GitHub', !demo))),
     descriptionLine(repo, 'viewer__blurb'),
     repo.own ? null : element('div', { class: 'viewer__who' },
       avatarOf(repo),
