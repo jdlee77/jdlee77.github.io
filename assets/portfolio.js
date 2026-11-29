@@ -200,8 +200,13 @@ const avatarOf = (repo) => image({
   loading: 'lazy',
 });
 
-// A Unit shows its Activity; a Highlight has none, so it shows its stars.
+// A Unit shows its Activity, or with no commits to show, its last push; a
+// Highlight has no Activity, so it shows its stars.
 function measureOf(repo) {
+  if (repo.own && !repo.commits_12mo) {
+    const date = parseDate(repo.pushed_at);
+    return date ? element('span', {}, `pushed ${relativeTime(date)}`) : null;
+  }
   if (repo.own) {
     return element('span', {}, commitText(repo.commits_12mo),
       element('span', { class: 'sr-only' }, ' in the last 12 months'));
@@ -248,9 +253,9 @@ function galleryCard(repo, queue, heading) {
 
   const card = element('article', { class: 'card', id, tabindex: '-1', 'aria-labelledby': titleId },
     element('div', { class: 'card__shot' }, shot,
-      element('span', { class: demo ? 'badge badge--demo' : 'badge' }, demo ? 'Live demo' : 'Repo')),
+      demo ? element('span', { class: 'badge' }, 'Live demo') : null),
     element('div', { class: 'card__meta' },
-      avatarOf(repo),
+      repo.own ? null : avatarOf(repo), // the owner's own would be the same on every card
       element('div', { class: 'card__who' },
         element(heading, { id: titleId, class: 'card__title' }, open),
         element('p', { class: 'card__sub' }, who)),
