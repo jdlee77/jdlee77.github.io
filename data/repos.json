@@ -7,7 +7,8 @@
     "url": "https://github.com/mattpocock/skills",
     "description": "Skills for Real Engineers. Straight from my .agents directory.",
     "language": "Shell",
-    "stars": 334722,
+    "homepage": "https://aihero.dev/skills",
+    "stars": 334798,
     "pushed_at": "2026-11-27T17:07:54Z",
     "since": "2026-11-28T21:54:18.188Z"
   },
@@ -22,6 +23,7 @@
       "pushed_at": "2026-11-28T16:50:09Z",
       "commits_12mo": 33,
       "homepage": "",
+      "pages_url": "https://jdlee77.github.io/pacesnap/",
       "pinned": false
     },
     {
@@ -34,6 +36,7 @@
       "pushed_at": "2026-11-26T00:25:03Z",
       "commits_12mo": 29,
       "homepage": "",
+      "pages_url": "https://jdlee77.github.io/Voice-Auth/",
       "pinned": false
     },
     {
@@ -46,6 +49,7 @@
       "pushed_at": "2026-11-25T23:56:49Z",
       "commits_12mo": 26,
       "homepage": "",
+      "pages_url": "https://jdlee77.github.io/coastal-watch/",
       "pinned": false
     },
     {
@@ -58,6 +62,7 @@
       "pushed_at": "2026-11-26T23:46:56Z",
       "commits_12mo": 24,
       "homepage": "",
+      "pages_url": "https://jdlee77.github.io/scanit/",
       "pinned": false
     },
     {
@@ -82,6 +87,7 @@
       "pushed_at": "2026-11-12T01:17:28Z",
       "commits_12mo": 4,
       "homepage": "",
+      "pages_url": "https://jdlee77.github.io/calendar/",
       "pinned": false
     },
     {
@@ -106,6 +112,7 @@
       "pushed_at": "2026-11-26T02:20:45Z",
       "commits_12mo": 1,
       "homepage": "",
+      "pages_url": "https://jdlee77.github.io/esf2bingo/",
       "pinned": false
     },
     {
@@ -134,6 +141,7 @@
           "url": "https://github.com/joshuafuller/ATAK-Maps",
           "description": "Map sources for ATAK: satellite, topo, street, nautical, aeronautical and overlay maps, each tested the way ATAK loads tiles.",
           "language": "Python",
+          "homepage": "https://joshuafuller.github.io/ATAK-Maps/",
           "stars": 1374,
           "pushed_at": "2026-11-28T09:15:06Z"
         },
@@ -168,7 +176,8 @@
           "url": "https://github.com/mattpocock/skills",
           "description": "Skills for Real Engineers. Straight from my .agents directory.",
           "language": "Shell",
-          "stars": 334722,
+          "homepage": "https://aihero.dev/skills",
+          "stars": 334798,
           "pushed_at": "2026-11-27T17:07:54Z"
         }
       ]
