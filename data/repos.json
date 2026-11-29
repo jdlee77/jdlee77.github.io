@@ -143,7 +143,7 @@
           "language": "Python",
           "homepage": "https://joshuafuller.github.io/ATAK-Maps/",
           "stars": 1374,
-          "pushed_at": "2026-11-28T09:15:06Z"
+          "pushed_at": "2026-11-29T05:03:09Z"
         },
         {
           "owner": "paulmandal",
@@ -162,6 +162,16 @@
       "description": "",
       "repos": [
         {
+          "owner": "mattpocock",
+          "name": "skills",
+          "url": "https://github.com/mattpocock/skills",
+          "description": "Skills for Real Engineers. Straight from my .agents directory.",
+          "language": "Shell",
+          "homepage": "https://aihero.dev/skills",
+          "stars": 335384,
+          "pushed_at": "2026-11-29T14:40:08Z"
+        },
+        {
           "owner": "tdl338",
           "name": "chatdeck",
           "url": "https://github.com/tdl338/chatdeck",
@@ -169,16 +179,6 @@
           "language": "JavaScript",
           "stars": 1,
           "pushed_at": "2026-11-28T02:33:24Z"
-        },
-        {
-          "owner": "mattpocock",
-          "name": "skills",
-          "url": "https://github.com/mattpocock/skills",
-          "description": "Skills for Real Engineers. Straight from my .agents directory.",
-          "language": "Shell",
-          "homepage": "https://aihero.dev/skills",
-          "stars": 334915,
-          "pushed_at": "2026-11-27T17:07:54Z"
         }
       ]
     }
