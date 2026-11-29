@@ -705,7 +705,13 @@ async function load() {
       // The Field Kit had its own section; old links to it lead to the grid.
       const hash = location.hash === '#field-kit' ? '#units' : location.hash;
       history.replaceState(null, '', location.pathname + location.search);
+      // The browser may still be scrolling smoothly to where the place was on the
+      // short page, which would win over a second smooth scroll, so this one jumps.
+      const root = document.documentElement;
+      root.style.scrollBehavior = 'auto';
       location.replace(hash);
+      byId(hash.slice(1))?.scrollIntoView();
+      requestAnimationFrame(() => { root.style.scrollBehavior = ''; });
     }
   } catch (error) {
     console.error(error);
