@@ -743,6 +743,8 @@ async function load() {
     const link = element('a', { href: 'https://github.com/jdlee77?tab=repositories' }, 'GitHub');
     notice.replaceChildren('The projects could not be loaded. See them on ', link, '.');
     byId('hero').classList.add('hero--bare');
+  } finally {
+    document.body.removeAttribute('data-loading');
   }
 }
 

@@ -225,6 +225,11 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; paddin
 
 .notice { margin-bottom: 1rem; color: var(--muted); }
 
+/* Nothing under the headline shows until its content is in, so that none of it is
+   seen to jump. It shows after a while even if the script never arrives. */
+body[data-loading] :is(main, footer) { visibility: hidden; animation: reveal 0s 5s forwards; }
+@keyframes reveal { to { visibility: visible; } }
+
 /* ---------- Manual Units, and details shared with the Gallery ---------- */
 
 .units { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
