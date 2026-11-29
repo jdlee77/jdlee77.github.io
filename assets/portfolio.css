@@ -48,6 +48,8 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 body:has(dialog[open]) { overflow: hidden; }
+/* Keeps the scrollbar's room while it is gone, so the page behind stays put. */
+html { scrollbar-gutter: stable; }
 
 a { color: var(--text); text-underline-offset: 0.2em; }
 a:hover { color: #fff; }
