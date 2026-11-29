@@ -103,8 +103,7 @@ function goToShot(repo) {
   const picture = pictureOf(repo);
   if (!picture) return null;
   const img = image({ src: picture.src, alt: '', width: '960', height: '600' });
-  const kind = picture.whole ? 'go-to__shot go-to__shot--whole' : 'go-to__shot';
-  const shot = element('div', { class: kind }, img);
+  const shot = element('div', { class: 'go-to__shot' }, img);
   img.addEventListener('error', () => shot.remove());
   return shot;
 }
@@ -175,11 +174,8 @@ function pictureOf(repo) {
   if (safeUrl(repo.screenshot)) return { src: repo.screenshot, alt: `Screenshot of ${repo.name}` };
   const preview = previews[previewKey(repo.owner, repo.name)];
   if (!safeUrl(preview?.image)) return null;
-  if (preview.shows === 'readme') {
-    // Shown whole where a frame is not its shape: it is often a diagram.
-    return { src: preview.image, alt: `Picture from the README of ${repo.name}`, whole: true };
-  }
-  return { src: preview.image, alt: `${preview.shows === 'demo' ? 'Demo' : 'GitHub'} page of ${repo.name}` };
+  const subject = { demo: 'Demo page', readme: 'Picture from the README' }[preview.shows] ?? 'GitHub page';
+  return { src: preview.image, alt: `${subject} of ${repo.name}` };
 }
 
 function avatarOf(repo) {

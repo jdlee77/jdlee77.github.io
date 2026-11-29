@@ -200,11 +200,10 @@ h1 { font-size: clamp(3rem, 11vw, 6rem); font-weight: 560; line-height: 1; lette
 
 /* Smaller than a project card, so that it does not compete with the projects. */
 .go-to { display: flex; width: min(30rem, 100% - 2rem); margin: 1.5rem auto 0 max(1rem, (100% - 75rem) / 2); overflow: hidden; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--panel); }
-.go-to__shot { position: relative; flex: 0 0 34%; border-right: 1px solid var(--line); background: var(--bg); }
-.go-to__shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left top; }
-/* A picture shown whole sits in the card as a framed thumbnail. */
-.go-to__shot--whole { display: grid; place-items: center; padding: 0.625rem; background: var(--panel); }
-.go-to__shot--whole img { position: static; width: 100%; height: auto; max-height: 100%; object-fit: contain; border-radius: 6px; box-shadow: 0 0 0 1px var(--line); }
+/* The picture is a framed thumbnail, always whole: cropped to the height of the
+   text it would show only a strip. */
+.go-to__shot { display: grid; place-items: center; flex: 0 0 34%; min-width: 0; padding: 0.625rem; border-right: 1px solid var(--line); }
+.go-to__shot img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: contain; border-radius: 6px; box-shadow: 0 0 0 1px var(--line); }
 .go-to__body { display: flex; flex: 1; flex-direction: column; gap: 0.25rem; min-width: 0; padding: 0.75rem 0.875rem; overflow-wrap: anywhere; }
 .go-to__label { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 0.75rem; }
 .go-to h2 { color: var(--amber); font-size: 0.75rem; font-weight: 500; }
@@ -439,9 +438,9 @@ footer { padding-block: 1.5rem 2.5rem; border-top: 1px solid var(--line); font-s
 @media (max-width: 60rem) {
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* Two narrow columns of projects, so the Go-To narrows with them. */
+/* Two narrow columns of projects, so the Go-To narrows to about one of them. */
 @media (min-width: 37.5625rem) and (max-width: 48rem) {
-  .go-to { width: 24rem; }
+  .go-to { width: min(24rem, 50% - 1.25rem); }
 }
 @media (max-width: 37.5rem) {
   .hero__intro { padding: 2.25rem 1rem 1.5rem; }
@@ -449,7 +448,7 @@ footer { padding-block: 1.5rem 2.5rem; border-top: 1px solid var(--line); font-s
   .gallery__tools { flex-wrap: wrap; width: 100%; }
   .search { flex: 1 1 11rem; width: auto; min-width: 0; }
   .gallery__tools select { flex: 1 0 auto; }
-  .go-to__shot { flex-basis: 28%; }
+  .go-to__shot { flex-basis: 32%; padding: 0.375rem; }
   .viewer { width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); }
   .viewer__top { padding-inline: 0.75rem; }
   .viewer__body { padding: 0 0.75rem 1.25rem; }
