@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { descriptionOf, lightLabel, statsLine, statusOf, wallColumns } from '../assets/rules.mjs';
+import { descriptionOf, lightLabel, statsParts, statusOf, wallColumns } from '../assets/rules.mjs';
 
 const NOW = new Date('2026-11-28T12:00:00Z');
 const ago = (days) => new Date(NOW - days * 24 * 60 * 60 * 1000).toISOString();
+const spoken = (parts) => parts.map(({ count, label }) => `${count} ${label}`);
 
 test('a Status light is green within 30 days, yellow within 12 months, else gray', () => {
   assert.equal(statusOf(ago(0), NOW), 'green');
@@ -30,14 +31,15 @@ test('the stats line counts projects, their commits and their languages', () => 
     { commits_12mo: 0, language: 'Java' },
     { commits_12mo: 1, language: '' },
   ];
-  assert.equal(statsLine(units, 1), '5 projects · 1,204 commits in the last 12 months · 2 languages');
+  assert.deepEqual(spoken(statsParts(units, 1)),
+    ['5 projects', '1,204 commits in the last 12 months', '2 languages']);
 });
 
-test('the stats line uses the singular and leaves out what there is none of', () => {
-  assert.equal(statsLine([{ commits_12mo: 1, language: 'C' }]),
-    '1 project · 1 commit in the last 12 months · 1 language');
-  assert.equal(statsLine([{ commits_12mo: 0, language: '' }]), '1 project');
-  assert.equal(statsLine([]), '');
+test('the figures use the singular and leave out what there is none of', () => {
+  assert.deepEqual(spoken(statsParts([{ commits_12mo: 1, language: 'C' }])),
+    ['1 project', '1 commit in the last 12 months', '1 language']);
+  assert.deepEqual(spoken(statsParts([{ commits_12mo: 0, language: '' }])), ['1 project']);
+  assert.deepEqual(statsParts([]), []);
 });
 
 test('every wall column is long enough, and repeats whole sets so it loops evenly', () => {

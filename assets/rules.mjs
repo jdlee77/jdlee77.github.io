@@ -43,16 +43,22 @@ export function lightLabel(pushedAt, now = new Date()) {
 /** "1 commit", "1,204 commits". */
 export const countText = (count, noun) => `${count.toLocaleString('en')} ${noun}${count === 1 ? '' : 's'}`;
 
-/** The line under the headline. Manual Units count as projects. */
-export function statsLine(units, manualCount = 0) {
+/**
+ * The figures under the headline, each a count and what it counts, leaving out any
+ * there are none of. Manual Units count as projects.
+ */
+export function statsParts(units, manualCount = 0) {
   const projects = units.length + manualCount;
   const commits = units.reduce((sum, unit) => sum + (unit.commits_12mo || 0), 0);
   const languages = new Set(units.map((unit) => unit.language).filter(Boolean)).size;
   return [
-    projects && countText(projects, 'project'),
-    commits && `${countText(commits, 'commit')} in the last 12 months`,
-    languages && countText(languages, 'language'),
-  ].filter(Boolean).join(' · ');
+    [projects, 'project', ''],
+    [commits, 'commit', ' in the last 12 months'],
+    [languages, 'language', ''],
+  ].filter(([count]) => count).map(([count, noun, rest]) => ({
+    count: count.toLocaleString('en'),
+    label: `${noun}${count === 1 ? '' : 's'}${rest}`,
+  }));
 }
 
 /**

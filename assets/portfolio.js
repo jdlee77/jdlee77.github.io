@@ -5,7 +5,7 @@
 
 import {
   countText, demoUrl, descriptionOf, filterRepos, lightLabel, parseDate, previewKey,
-  relativeTime, sortRepos, statsLine, statusOf, wallColumns,
+  relativeTime, sortRepos, statsParts, statusOf, wallColumns,
 } from './rules.mjs';
 
 const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium' });
@@ -650,6 +650,15 @@ viewer.addEventListener('keydown', (event) => {
   step(by);
 });
 
+// Replaces the unseen stand-ins, which hold the room so that nothing moves.
+function showStats(parts) {
+  byId('stats').replaceChildren(...parts.flatMap(({ count, label }) => [
+    element('span', { class: 'stat' }, element('b', {}, count), ` ${label}`),
+    ' ',
+  ]));
+  byId('stats').removeAttribute('data-loading');
+}
+
 /** Replaces the page's own text wherever projects.yml sets something else. */
 function applySiteText(site = {}) {
   for (const node of document.querySelectorAll('[data-site]')) {
@@ -696,7 +705,7 @@ async function load() {
     byId('collection').hidden = highlights.length === 0;
     // With both collections, their tabs are the visible headings.
     byId('units-title').classList.toggle('sr-only', highlights.length > 0);
-    byId('stats').textContent = statsLine(collections.mine, manual.length);
+    showStats(statsParts(collections.mine, manual.length));
     // A link to a Field Kit card opens that collection.
     const wantsKit = /^#(kit-|field-kit$)/.test(location.hash);
     chooseTab(wantsKit && highlights.length ? 'kit' : 'mine');
