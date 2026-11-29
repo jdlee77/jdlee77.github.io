@@ -368,8 +368,8 @@ body[data-loading] :is(main, footer) { visibility: hidden; animation: reveal 0s 
 }
 
 /* The description window over a card or wall tile, dressed like the lightbox. It is as large
-   as its text needs, and clicks pass through it to the card. */
-.peek { position: absolute; z-index: 15; width: max-content; overflow: hidden; pointer-events: none; border: 1px solid var(--line-strong); border-radius: 12px; background: #111214; box-shadow: 0 24px 60px -16px rgb(0 0 0 / 0.9); overflow-wrap: anywhere; }
+   as its text needs, and a click on it opens what it describes. */
+.peek { position: absolute; z-index: 15; width: max-content; overflow: hidden; cursor: pointer; user-select: none; border: 1px solid var(--line-strong); border-radius: 12px; background: #111214; box-shadow: 0 24px 60px -16px rgb(0 0 0 / 0.9); overflow-wrap: anywhere; }
 .peek__bar { display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.875rem; border-bottom: 1px solid var(--line); background: var(--panel); color: var(--muted); font-size: 0.8rem; }
 .peek__bar .light { width: 0.55rem; height: 0.55rem; }
 /* The margin, not padding, keeps a cut-off line from showing under the last one. */

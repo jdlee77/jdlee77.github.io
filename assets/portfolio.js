@@ -257,6 +257,7 @@ function galleryCard(repo, queue, heading) {
         element('p', { class: 'card__sub' }, who)),
       element('p', { class: 'card__count' }, status, measureOf(repo))),
     noteOf(repo));
+  openers.set(card, (event) => openViewer(queue, repo, open, event));
   addPeek(card, open, repo);
   return element('li', {}, card);
 }
@@ -343,12 +344,26 @@ const PEEK_DELAY = 250; // so that passing over the pictures opens nothing
 const PEEK_WARM = 400; // moving on this soon after one closes, the next opens at once
 let peekTimer;
 let peekClosedAt = -Infinity;
+let shownOn = null; // the card or tile the window is up on
+let dismissedOn = null; // closed with Esc while the pointer was still there
+const openers = new WeakMap(); // what a click on the window does, for each
+
+const unmarkTile = () => document.querySelector('.tile--peeking')?.classList.remove('tile--peeking');
+const releaseColumn = (node) => node.closest('.wall__column')?.classList.remove('wall__column--held');
 
 function hidePeek() {
   clearTimeout(peekTimer);
   if (!byId('peek').hidden) peekClosedAt = performance.now();
   byId('peek').hidden = true;
-  document.querySelector('.tile--peeking')?.classList.remove('tile--peeking');
+  shownOn = null;
+  unmarkTile();
+}
+
+// A card or tile and its window count as one place, which the pointer has left.
+function pointerGone(node) {
+  releaseColumn(node);
+  if (dismissedOn === node) dismissedOn = null;
+  hidePeek();
 }
 
 const CARD_INSET = 12; // from a card's left edge
@@ -408,7 +423,9 @@ function showPeek(node, repo) {
     ? 'min(18rem, 100% - 1rem)'
     : `min(22rem, ${box.width - 2 * CARD_INSET}px)`;
   peek.hidden = false;
+  unmarkTile();
   if (onTile) node.classList.add('tile--peeking'); // its own name tag would stick out
+  shownOn = node;
   const { offsetWidth: width, offsetHeight: height } = peek;
   const { clientWidth, clientHeight } = document.documentElement;
   const wantedLeft = onTile ? box.left + (box.width - width) / 2 : box.left + CARD_INSET;
@@ -430,11 +447,21 @@ function openPeek(node, repo, delay) {
 function peekAtPointer(node, repo) {
   node.addEventListener('pointerenter', (event) => {
     if (event.pointerType === 'touch') return;
+    if (shownOn === node || dismissedOn === node) return; // back from its window, or closed by Esc
     const warm = performance.now() - peekClosedAt < PEEK_WARM;
     openPeek(node, repo, warm ? 0 : PEEK_DELAY);
   });
-  node.addEventListener('pointerleave', hidePeek);
+  node.addEventListener('pointerleave', (event) => {
+    if (!byId('peek').contains(event.relatedTarget)) pointerGone(node);
+  });
 }
+
+byId('peek').addEventListener('pointerleave', (event) => {
+  if (shownOn && !shownOn.contains(event.relatedTarget)) pointerGone(shownOn);
+});
+// The window may reach past its card or tile, so a click on it opens that repo,
+// not whatever lies underneath.
+byId('peek').addEventListener('click', (event) => openers.get(shownOn)?.(event));
 
 function addPeek(card, button, repo) {
   const text = descriptionOf(repo);
@@ -476,12 +503,20 @@ function holdColumn(tile) {
   tile.addEventListener('pointerenter', (event) => {
     if (event.pointerType !== 'touch') tile.closest('.wall__column').classList.add('wall__column--held');
   });
-  tile.addEventListener('pointerleave', () => {
-    tile.closest('.wall__column')?.classList.remove('wall__column--held');
+  tile.addEventListener('pointerleave', (event) => {
+    if (!byId('peek').contains(event.relatedTarget)) releaseColumn(tile);
   });
 }
 
-document.addEventListener('keydown', (event) => { if (event.key === 'Escape') hidePeek(); });
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !shownOn) return;
+  const node = shownOn;
+  if (node.matches(':hover') || byId('peek').matches(':hover')) dismissedOn = node;
+  // Off the tile itself the pointer will not report leaving it. If it is over the
+  // tile after all, the tile holds its column again as the window goes.
+  if (!node.matches(':hover')) releaseColumn(node);
+  hidePeek();
+});
 window.addEventListener('resize', hidePeek);
 
 /* ---------- Tile wall ---------- */
@@ -507,6 +542,7 @@ function wallTile(repo, copy) {
   });
   tile.append(img, element('span', { class: 'tile__name', 'aria-hidden': 'true' }, repo.name));
   tile.addEventListener('click', (event) => openViewer(collections.mine, repo, tile, event));
+  openers.set(tile, (event) => openViewer(collections.mine, repo, tile, event));
   holdColumn(tile);
   addTilePeek(tile, repo, copy);
   return tile;
