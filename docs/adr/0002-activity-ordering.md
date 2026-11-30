@@ -22,4 +22,4 @@ The data script applies this order when it writes `data/repos.json`; the page sh
 - A repo with many small commits outranks one with a few large ones; pins are the manual correction.
 - A recently pushed (green) repo can sit below a yellow one.
 - Hiding a repo never requires unpinning it first.
-- Commits are counted on the default branch only, by any author.
+- Commits are counted on the default branch only. Whose commits count is set by [0018](0018-activity-counts-own-commits.md).
