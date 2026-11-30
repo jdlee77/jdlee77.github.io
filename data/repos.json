@@ -13,21 +13,34 @@
     "description": "A chat-first Herdr layout for Claude Code, with teams of agents",
     "language": "JavaScript",
     "stars": 1,
-    "pushed_at": "2026-11-28T02:33:24Z",
+    "pushed_at": "2026-11-30T17:46:36Z",
     "since": "2026-11-29T04:21:39.479Z"
   },
   "units": [
     {
-      "name": "BuzzIt",
-      "url": "https://github.com/jdlee77/BuzzIt",
+      "name": "buzzit",
+      "url": "https://github.com/jdlee77/buzzit",
       "description": "Digital buzzer for game",
       "topics": [],
       "language": "Vue",
       "stars": 0,
-      "pushed_at": "2026-11-29T21:16:09Z",
-      "commits_12mo": 130,
+      "pushed_at": "2026-11-30T14:57:15Z",
+      "commits_12mo": 131,
+      "homepage": "https://jdlee77.github.io/buzzit/",
+      "pages_url": "https://jdlee77.github.io/buzzit/",
+      "pinned": false
+    },
+    {
+      "name": "scanit",
+      "url": "https://github.com/jdlee77/scanit",
+      "description": "Mobile scanner tool for UPC and QR codes to create \"kits\" ",
+      "topics": [],
+      "language": "JavaScript",
+      "stars": 0,
+      "pushed_at": "2026-11-30T06:14:21Z",
+      "commits_12mo": 50,
       "homepage": "",
-      "pages_url": "https://jdlee77.github.io/BuzzIt/",
+      "pages_url": "https://jdlee77.github.io/scanit/",
       "pinned": false
     },
     {
@@ -57,6 +70,19 @@
       "pinned": false
     },
     {
+      "name": "shelfit",
+      "url": "https://github.com/jdlee77/shelfit",
+      "description": "Book inventory scanner that looks up book info when scanning the ISBN",
+      "topics": [],
+      "language": "JavaScript",
+      "stars": 0,
+      "pushed_at": "2026-11-30T06:14:24Z",
+      "commits_12mo": 28,
+      "homepage": "https://jdlee77.github.io/shelfit/",
+      "pages_url": "https://jdlee77.github.io/shelfit/",
+      "pinned": false
+    },
+    {
       "name": "coastal-watch",
       "url": "https://github.com/jdlee77/coastal-watch",
       "description": "Coastal Watch Dashboard that pulls in data from NOAA and NWS stations ",
@@ -70,17 +96,18 @@
       "pinned": false
     },
     {
-      "name": "scanit",
-      "url": "https://github.com/jdlee77/scanit",
-      "description": "Mobile scanner tool for UPC and QR codes to create \"kits\" ",
+      "name": "calendar",
+      "url": "https://github.com/jdlee77/calendar",
+      "description": "",
       "topics": [],
-      "language": "JavaScript",
+      "language": "HTML",
       "stars": 0,
-      "pushed_at": "2026-11-26T23:46:56Z",
-      "commits_12mo": 24,
+      "pushed_at": "2026-11-30T16:50:50Z",
+      "commits_12mo": 16,
       "homepage": "",
-      "pages_url": "https://jdlee77.github.io/scanit/",
-      "pinned": false
+      "pages_url": "https://jdlee77.github.io/calendar/",
+      "pinned": false,
+      "blurb": "Year-at-a-glance calendar to fill in, shade and print at any size, with Outlook import and export."
     },
     {
       "name": "pacesnap_corperate",
@@ -104,32 +131,6 @@
       "stars": 1,
       "pushed_at": "2026-11-16T04:35:26Z",
       "commits_12mo": 7,
-      "homepage": "",
-      "pinned": false
-    },
-    {
-      "name": "calendar",
-      "url": "https://github.com/jdlee77/calendar",
-      "description": "",
-      "topics": [],
-      "language": "HTML",
-      "stars": 0,
-      "pushed_at": "2026-11-12T01:17:28Z",
-      "commits_12mo": 4,
-      "homepage": "",
-      "pages_url": "https://jdlee77.github.io/calendar/",
-      "pinned": false,
-      "blurb": "Year-at-a-glance calendar to fill in, shade and print at any size, with Outlook import and export."
-    },
-    {
-      "name": "shelfit",
-      "url": "https://github.com/jdlee77/shelfit",
-      "description": "Book inventory scanner that looks up book info when scanning the ISBN",
-      "topics": [],
-      "language": "",
-      "stars": 0,
-      "pushed_at": "2026-11-30T01:20:22Z",
-      "commits_12mo": 1,
       "homepage": "",
       "pinned": false
     },
@@ -175,7 +176,7 @@
           "language": "Python",
           "homepage": "https://joshuafuller.github.io/ATAK-Maps/",
           "stars": 1374,
-          "pushed_at": "2026-11-29T05:03:09Z"
+          "pushed_at": "2026-11-30T05:03:44Z"
         },
         {
           "owner": "paulmandal",
@@ -200,8 +201,8 @@
           "description": "Skills for Real Engineers. Straight from my .agents directory.",
           "language": "Shell",
           "homepage": "https://aihero.dev/skills",
-          "stars": 335609,
-          "pushed_at": "2026-11-29T14:40:08Z"
+          "stars": 336377,
+          "pushed_at": "2026-11-30T22:26:39Z"
         },
         {
           "owner": "tdl338",
@@ -210,7 +211,7 @@
           "description": "A chat-first Herdr layout for Claude Code, with teams of agents",
           "language": "JavaScript",
           "stars": 1,
-          "pushed_at": "2026-11-28T02:33:24Z"
+          "pushed_at": "2026-11-30T17:46:36Z"
         }
       ]
     }
