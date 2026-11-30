@@ -4,7 +4,7 @@
 
 /** What the page says where projects.yml sets nothing. */
 export const DEFAULT_TEXT = {
-  tagline: 'I build field-ready tech: mesh radios, emergency dashboards, and tools for the people who run toward trouble.',
+  tagline: 'I build field-ready tech: mesh radios, emergency dashboards and tools for the people who run toward trouble.',
   go_to_heading: 'Currently reaching for',
   station_heading: 'Live on this site',
   units_heading: 'Projects',
