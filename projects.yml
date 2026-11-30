@@ -29,6 +29,11 @@ notes:
 
 # ---------- Your own projects ----------
 
+# Whose commits count as activity besides your own: the GitHub login names of
+# your coding agents. Write [] to count only yours.
+activity_authors:
+  - claude
+
 # Repos shown first, in this order. Write [] for none.
 pin: []
 

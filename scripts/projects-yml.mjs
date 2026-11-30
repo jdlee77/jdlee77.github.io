@@ -2,8 +2,10 @@
 // (see docs/adr/0006) and rejects everything else with a line number, so a typo
 // fails the run instead of being silently ignored.
 
+import { DEFAULT_AGENTS } from './activity.mjs';
+
 // Sections that are a plain list: "- value".
-const LIST_SECTIONS = ['pin', 'list_order'];
+const LIST_SECTIONS = ['pin', 'list_order', 'activity_authors'];
 
 // Sections the checklist issue replaced (docs/adr/0010).
 const RETIRED = ['hide', 'hide_lists'];
@@ -122,6 +124,9 @@ export function parseProjectsYaml(text) {
     if (Object.hasOwn(config[section][entry], key)) fail(`"${key}" appears twice`);
     config[section][entry][key] = parseScalar(rest, fail);
   });
+
+  // Left out altogether, the usual agents count; written as [], none do.
+  if (!seenSections.has('activity_authors')) config.activity_authors = [...DEFAULT_AGENTS];
 
   for (const [id, fields] of Object.entries(config.manual)) {
     if (!fields.name) throw new Error(`projects.yml: manual entry "${id}" needs a name`);

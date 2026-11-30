@@ -11,6 +11,7 @@
 // leaves data/repos.json untouched.
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { countActivity } from './activity.mjs';
 import { buildData, configWarnings, selectRepos, websiteField } from './build-data.mjs';
 import {
   checklistSections, findChecklist, parseChecklist, parseGoToTicks, renderChecklist, repoKey, resolveTicks,
@@ -82,14 +83,16 @@ async function listStars() {
   }));
 }
 
-// With one commit per page, the number of the last page is the commit count.
-async function countCommits(name, since) {
-  const url = `${API}/repos/${OWNER}/${encodeURIComponent(name)}/commits?since=${since}&per_page=1`;
+// Every commit on the default branch since then, by anyone. Whose to count is
+// decided here (activity.mjs): the API's own author filter misses commits made
+// with a GitHub noreply address.
+async function commitsSince(name, since) {
+  const url = `${API}/repos/${OWNER}/${encodeURIComponent(name)}/commits?since=${since}&per_page=100`;
   const response = await api(url, { allow: [409] }); // 409: the repo has no commits
-  if (response.status === 409) return 0;
-  const last = linkFrom(response, 'last');
-  if (last) return Number(new URL(last).searchParams.get('page'));
-  return (await response.json()).length;
+  if (response.status === 409) return [];
+  const commits = await response.json();
+  const next = linkFrom(response, 'next');
+  return next ? [...commits, ...(await listAll(next))] : commits;
 }
 
 const config = parseProjectsYaml(await readFile(new URL('projects.yml', root), 'utf8'));
@@ -145,7 +148,8 @@ const since = yearAgo.toISOString();
 
 for (const repo of own) {
   if (ticked.has(repoKey({ owner: OWNER, name: repo.name }))) {
-    repo.commits_12mo = await countCommits(repo.name, since);
+    const commits = await commitsSince(repo.name, since);
+    repo.commits_12mo = countActivity(commits, OWNER, config.activity_authors);
   }
 }
 
