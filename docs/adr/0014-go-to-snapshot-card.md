@@ -11,6 +11,9 @@
 - Whatever it shows, the picture is a whole 16:10 thumbnail, never cropped to the card's height.
 - The heading stays amber, as on the card the owner approved. A design review suggested a muted one, since amber also marks the keyboard focus and a Status light; it was not taken.
 
+## Approval
+On 2026-11-29 the owner approved keeping the card as described above, with the changes made after design and test reviews to the version first approved: it moved from the centre to the left edge, lost the avatar, frames its picture, follows its first link from anywhere on it, cuts the description later, and so stands taller on phones.
+
 ## Consequences
 - A newly chosen Go-To that is not a Highlight shows without a picture until the picture job has run.
 - The first large picture may not be the best one; a logo or banner would be taken.

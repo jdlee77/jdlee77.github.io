@@ -16,6 +16,9 @@ A card in the grid shows a picture and a name, so what a project does was seen o
 - A tile mostly hidden under the shade behind the headline, or in the fade at the wall's top or bottom, opens none, as the window would seem to come from nowhere.
 - The Go-To card has none: it shows the description itself, cut only if long.
 
+## Approval
+On 2026-11-29 the owner approved keeping the changes made after design and test reviews to the window first asked for: it starts under the badge without the name, cuts long text, takes clicks, and stays closed over a card or tile too little in view.
+
 ## Consequences
 - The window covers much of the card's picture, or most of a tile, while it is open.
 - Its text cannot be selected, and a long description is read in full in the Lightbox.
