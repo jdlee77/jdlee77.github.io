@@ -40,7 +40,11 @@ pin: []
 #     screenshot: assets/screenshots/some-repo.png
 #     demo: https://example.com
 #     emoji: "📻"
-overrides: {}
+overrides:
+  calendar:
+    blurb: "Year-at-a-glance calendar to fill in, shade and print at any size, with Outlook import and export."
+  esf2bingo:
+    blurb: "Bingo cards for ESF-2 communications activations, in a professional edition and an Unhinged edition."
 
 # Cards that are not backed by a repo of their own, shown above the ranked cards.
 # Fields: name (required), blurb, url, demo, screenshot, emoji.
