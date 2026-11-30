@@ -75,8 +75,10 @@ The first section of the checklist, **Go-To**, lists every public repo by someon
 This is the **Most active** order, which the **Projects** grid shows first.
 
 1. Pinned repos, in the order you pin them.
-2. Then by commits in the last 12 months, most first.
+2. Then by your commits and your coding agents' in the last 12 months, most first.
 3. Ties go to the most recent push.
+
+A commit counts when GitHub links its author to your account, or to a login under `activity_authors` (`claude` if the setting is left out; `[]` counts only yours). Commits by anyone else, or from an address linked to no account, do not count, so history copied from another project does not raise a repo. The card counts and the total at the top use the same figure.
 
 Every ticked repo of yours gets a card. Status lights show only the last push: green within 30 days, yellow within 12 months, gray if older.
 
@@ -103,6 +105,10 @@ notes:
 # Your own repos shown first, in this order. Write [] for none.
 pin:
   - my-best-repo
+
+# GitHub logins of your coding agents, whose commits count with yours.
+activity_authors:
+  - claude
 
 # Optional details for your own repo. Use the fields you need.
 overrides:

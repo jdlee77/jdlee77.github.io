@@ -1,5 +1,7 @@
 # Activity is the 12-month commit count
 
+Amended by [0018](0018-activity-counts-own-commits.md): only the owner's and their coding agents' commits count.
+
 The "hide beats pin" rule is replaced by [0010](0010-checklist-decides-what-is-shown.md): an unticked repo is not shown, even if pinned.
 
 ## Context

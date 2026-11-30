@@ -33,7 +33,7 @@ The picture on a card: of the repo's Demo, or of its GitHub page if it has none 
 _Avoid_: Thumbnail, screenshot (that is the Override)
 
 **Activity**:
-The number of commits a repo has received in the last 12 months.
+The number of commits written by the owner or one of their coding agents, on a repo's default branch, in the last 12 months. Which accounts are coding agents is the owner's setting. Anyone else's commits, such as history copied in from another project, are not Activity.
 _Avoid_: Popularity, stars, traffic
 
 **Activity rank**:
