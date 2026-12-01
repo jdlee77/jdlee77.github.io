@@ -37,8 +37,8 @@
       "topics": [],
       "language": "JavaScript",
       "stars": 0,
-      "pushed_at": "2026-11-30T06:14:21Z",
-      "commits_12mo": 50,
+      "pushed_at": "2026-12-01T00:51:40Z",
+      "commits_12mo": 52,
       "homepage": "",
       "pages_url": "https://jdlee77.github.io/scanit/",
       "pinned": false
@@ -57,6 +57,19 @@
       "pinned": false
     },
     {
+      "name": "shelfit",
+      "url": "https://github.com/jdlee77/shelfit",
+      "description": "Book inventory scanner that looks up book info when scanning the ISBN",
+      "topics": [],
+      "language": "JavaScript",
+      "stars": 0,
+      "pushed_at": "2026-11-30T22:56:17Z",
+      "commits_12mo": 30,
+      "homepage": "https://jdlee77.github.io/shelfit/",
+      "pages_url": "https://jdlee77.github.io/shelfit/",
+      "pinned": false
+    },
+    {
       "name": "Voice-Auth",
       "url": "https://github.com/jdlee77/Voice-Auth",
       "description": "A tool to create printed challenge and response cards for voice communication authentication. ",
@@ -67,19 +80,6 @@
       "commits_12mo": 29,
       "homepage": "",
       "pages_url": "https://jdlee77.github.io/Voice-Auth/",
-      "pinned": false
-    },
-    {
-      "name": "shelfit",
-      "url": "https://github.com/jdlee77/shelfit",
-      "description": "Book inventory scanner that looks up book info when scanning the ISBN",
-      "topics": [],
-      "language": "JavaScript",
-      "stars": 0,
-      "pushed_at": "2026-11-30T06:14:24Z",
-      "commits_12mo": 28,
-      "homepage": "https://jdlee77.github.io/shelfit/",
-      "pages_url": "https://jdlee77.github.io/shelfit/",
       "pinned": false
     },
     {
@@ -108,6 +108,19 @@
       "pages_url": "https://jdlee77.github.io/calendar/",
       "pinned": false,
       "blurb": "Year-at-a-glance calendar to fill in, shade and print at any size, with Outlook import and export."
+    },
+    {
+      "name": "typeit",
+      "url": "https://github.com/jdlee77/typeit",
+      "description": "",
+      "topics": [],
+      "language": "JavaScript",
+      "stars": 0,
+      "pushed_at": "2026-12-01T00:45:37Z",
+      "commits_12mo": 7,
+      "homepage": "",
+      "pages_url": "https://jdlee77.github.io/typeit/",
+      "pinned": false
     },
     {
       "name": "pacesnap_corperate",
@@ -201,8 +214,8 @@
           "description": "Skills for Real Engineers. Straight from my .agents directory.",
           "language": "Shell",
           "homepage": "https://aihero.dev/skills",
-          "stars": 336377,
-          "pushed_at": "2026-11-30T22:26:39Z"
+          "stars": 336422,
+          "pushed_at": "2026-11-30T22:42:24Z"
         },
         {
           "owner": "tdl338",
