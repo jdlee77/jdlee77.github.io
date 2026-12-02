@@ -24,8 +24,8 @@
       "topics": [],
       "language": "Vue",
       "stars": 0,
-      "pushed_at": "2026-11-30T14:57:15Z",
-      "commits_12mo": 131,
+      "pushed_at": "2026-12-02T06:10:51Z",
+      "commits_12mo": 145,
       "homepage": "https://jdlee77.github.io/buzzit/",
       "pages_url": "https://jdlee77.github.io/buzzit/",
       "pinned": false
@@ -37,8 +37,8 @@
       "topics": [],
       "language": "JavaScript",
       "stars": 0,
-      "pushed_at": "2026-12-01T00:51:40Z",
-      "commits_12mo": 52,
+      "pushed_at": "2026-12-02T01:51:14Z",
+      "commits_12mo": 62,
       "homepage": "",
       "pages_url": "https://jdlee77.github.io/scanit/",
       "pinned": false
@@ -188,8 +188,8 @@
           "description": "Map sources for ATAK: satellite, topo, street, nautical, aeronautical and overlay maps, each tested the way ATAK loads tiles.",
           "language": "Python",
           "homepage": "https://joshuafuller.github.io/ATAK-Maps/",
-          "stars": 1374,
-          "pushed_at": "2026-11-30T05:03:44Z"
+          "stars": 1376,
+          "pushed_at": "2026-12-02T05:04:10Z"
         },
         {
           "owner": "paulmandal",
@@ -197,7 +197,7 @@
           "url": "https://github.com/paulmandal/atak-forwarder",
           "description": "Forwards packets to/from ATAK over an off-grid communication layer",
           "language": "Java",
-          "stars": 467,
+          "stars": 468,
           "pushed_at": "2024-01-28T12:57:10Z"
         }
       ]
@@ -214,7 +214,7 @@
           "description": "Skills for Real Engineers. Straight from my .agents directory.",
           "language": "Shell",
           "homepage": "https://aihero.dev/skills",
-          "stars": 336422,
+          "stars": 337350,
           "pushed_at": "2026-11-30T22:42:24Z"
         },
         {
