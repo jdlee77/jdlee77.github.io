@@ -13,7 +13,7 @@
     "description": "A chat-first Herdr layout for Claude Code, with teams of agents",
     "language": "JavaScript",
     "stars": 1,
-    "pushed_at": "2026-12-05T18:00:39Z",
+    "pushed_at": "2026-12-07T20:15:33Z",
     "since": "2026-11-29T04:21:39.479Z"
   },
   "units": [
@@ -41,6 +41,18 @@
       "commits_12mo": 69,
       "homepage": "",
       "pages_url": "https://jdlee77.github.io/scanit/",
+      "pinned": false
+    },
+    {
+      "name": "signalprobe",
+      "url": "https://github.com/jdlee77/signalprobe",
+      "description": "",
+      "topics": [],
+      "language": "HTML",
+      "stars": 2,
+      "pushed_at": "2026-12-07T01:05:00Z",
+      "commits_12mo": 65,
+      "homepage": "",
       "pinned": false
     },
     {
@@ -110,6 +122,18 @@
       "blurb": "Year-at-a-glance calendar to fill in, shade and print at any size, with Outlook import and export."
     },
     {
+      "name": "driveviewer",
+      "url": "https://github.com/jdlee77/driveviewer",
+      "description": "Drive Test viewer ",
+      "topics": [],
+      "language": "HTML",
+      "stars": 0,
+      "pushed_at": "2026-12-07T01:05:02Z",
+      "commits_12mo": 7,
+      "homepage": "",
+      "pinned": false
+    },
+    {
       "name": "typeit",
       "url": "https://github.com/jdlee77/typeit",
       "description": "",
@@ -144,18 +168,6 @@
       "stars": 1,
       "pushed_at": "2026-11-16T04:35:26Z",
       "commits_12mo": 7,
-      "homepage": "",
-      "pinned": false
-    },
-    {
-      "name": "driveviewer",
-      "url": "https://github.com/jdlee77/driveviewer",
-      "description": "Drive Test viewer ",
-      "topics": [],
-      "language": "HTML",
-      "stars": 0,
-      "pushed_at": "2026-12-06T16:13:47Z",
-      "commits_12mo": 5,
       "homepage": "",
       "pinned": false
     },
@@ -200,8 +212,8 @@
           "description": "Map sources for ATAK: satellite, topo, street, nautical, aeronautical and overlay maps, each tested the way ATAK loads tiles.",
           "language": "Python",
           "homepage": "https://joshuafuller.github.io/ATAK-Maps/",
-          "stars": 1380,
-          "pushed_at": "2026-12-06T13:28:29Z"
+          "stars": 1383,
+          "pushed_at": "2026-12-07T20:16:59Z"
         },
         {
           "owner": "paulmandal",
@@ -220,23 +232,23 @@
       "description": "",
       "repos": [
         {
-          "owner": "mattpocock",
-          "name": "skills",
-          "url": "https://github.com/mattpocock/skills",
-          "description": "Skills for Real Engineers. Straight from my .agents directory.",
-          "language": "Shell",
-          "homepage": "https://aihero.dev/skills",
-          "stars": 341076,
-          "pushed_at": "2026-12-06T13:30:16Z"
-        },
-        {
           "owner": "tdl338",
           "name": "chatdeck",
           "url": "https://github.com/tdl338/chatdeck",
           "description": "A chat-first Herdr layout for Claude Code, with teams of agents",
           "language": "JavaScript",
           "stars": 1,
-          "pushed_at": "2026-12-05T18:00:39Z"
+          "pushed_at": "2026-12-07T20:15:33Z"
+        },
+        {
+          "owner": "mattpocock",
+          "name": "skills",
+          "url": "https://github.com/mattpocock/skills",
+          "description": "Skills for Real Engineers. Straight from my .agents directory.",
+          "language": "Shell",
+          "homepage": "https://aihero.dev/skills",
+          "stars": 341973,
+          "pushed_at": "2026-12-07T11:12:22Z"
         }
       ]
     }
