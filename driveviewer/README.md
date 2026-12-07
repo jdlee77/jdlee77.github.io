@@ -1,6 +1,6 @@
 # Drive Test Viewer
 
-Served at [jdlee77.github.io/driveviewer/](https://jdlee77.github.io/driveviewer/). `index.html` is the Drive Test Viewer 0.9.1, a single self-contained page for looking at Signal Probe drive files. Drives are opened from the visitor's own computer and never leave it; the only thing fetched from the internet is the USGS background map.
+Served at [jdlee77.github.io/driveviewer/](https://jdlee77.github.io/driveviewer/). `index.html` is the Drive Test Viewer 0.9.2, a single self-contained page for looking at Signal Probe drive files. Drives are opened from the visitor's own computer and never leave it; the only thing fetched from the internet is the USGS background map.
 
 The page is built in the Signal Probe project and copied here as it is; update it by replacing `index.html` with a newer build.
 
