@@ -117,12 +117,5 @@
     "wanted": "https://github.com/paulmandal/atak-forwarder",
     "pushed_at": "2024-01-28T12:57:10Z",
     "taken_at": "2026-11-29T21:34:04.947Z"
-  },
-  "tdl338/chatdeck": {
-    "image": "assets/previews/tdl338--chatdeck.jpg",
-    "shows": "readme",
-    "wanted": "https://github.com/tdl338/chatdeck#readme",
-    "pushed_at": "2026-12-07T20:15:33Z",
-    "taken_at": "2026-12-07T22:57:48.418Z"
   }
 }
