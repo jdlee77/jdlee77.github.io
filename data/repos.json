@@ -6,16 +6,6 @@
     "units_heading": "My Projects",
     "field_kit_heading": "Worth a look"
   },
-  "go_to": {
-    "owner": "tdl338",
-    "name": "chatdeck",
-    "url": "https://github.com/tdl338/chatdeck",
-    "description": "A chat-first Herdr layout for Claude Code, with teams of agents",
-    "language": "JavaScript",
-    "stars": 1,
-    "pushed_at": "2026-12-07T20:15:33Z",
-    "since": "2026-11-29T04:21:39.479Z"
-  },
   "units": [
     {
       "name": "buzzit",
@@ -213,7 +203,7 @@
           "language": "Python",
           "homepage": "https://joshuafuller.github.io/ATAK-Maps/",
           "stars": 1383,
-          "pushed_at": "2026-12-07T20:16:59Z"
+          "pushed_at": "2026-12-08T05:03:13Z"
         },
         {
           "owner": "paulmandal",
@@ -221,7 +211,7 @@
           "url": "https://github.com/paulmandal/atak-forwarder",
           "description": "Forwards packets to/from ATAK over an off-grid communication layer",
           "language": "Java",
-          "stars": 468,
+          "stars": 469,
           "pushed_at": "2024-01-28T12:57:10Z"
         }
       ]
@@ -232,23 +222,14 @@
       "description": "",
       "repos": [
         {
-          "owner": "tdl338",
-          "name": "chatdeck",
-          "url": "https://github.com/tdl338/chatdeck",
-          "description": "A chat-first Herdr layout for Claude Code, with teams of agents",
-          "language": "JavaScript",
-          "stars": 1,
-          "pushed_at": "2026-12-07T20:15:33Z"
-        },
-        {
           "owner": "mattpocock",
           "name": "skills",
           "url": "https://github.com/mattpocock/skills",
           "description": "Skills for Real Engineers. Straight from my .agents directory.",
           "language": "Shell",
           "homepage": "https://aihero.dev/skills",
-          "stars": 341973,
-          "pushed_at": "2026-12-07T11:12:22Z"
+          "stars": 342816,
+          "pushed_at": "2026-12-08T09:20:06Z"
         }
       ]
     }
