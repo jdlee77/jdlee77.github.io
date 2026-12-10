@@ -13,8 +13,8 @@
     "description": "Skills for Real Engineers. Straight from my .agents directory.",
     "language": "Shell",
     "homepage": "https://aihero.dev/skills",
-    "stars": 342846,
-    "pushed_at": "2026-12-08T09:20:06Z",
+    "stars": 343622,
+    "pushed_at": "2026-12-09T11:24:15Z",
     "since": "2026-12-08T23:00:05.517Z"
   },
   "units": [
@@ -32,6 +32,18 @@
       "pinned": false
     },
     {
+      "name": "signalprobe",
+      "url": "https://github.com/jdlee77/signalprobe",
+      "description": "",
+      "topics": [],
+      "language": "HTML",
+      "stars": 2,
+      "pushed_at": "2026-12-10T00:06:00Z",
+      "commits_12mo": 75,
+      "homepage": "",
+      "pinned": false
+    },
+    {
       "name": "scanit",
       "url": "https://github.com/jdlee77/scanit",
       "description": "Mobile scanner tool for UPC and QR codes to create \"kits\" ",
@@ -42,18 +54,6 @@
       "commits_12mo": 69,
       "homepage": "",
       "pages_url": "https://jdlee77.github.io/scanit/",
-      "pinned": false
-    },
-    {
-      "name": "signalprobe",
-      "url": "https://github.com/jdlee77/signalprobe",
-      "description": "",
-      "topics": [],
-      "language": "HTML",
-      "stars": 2,
-      "pushed_at": "2026-12-07T01:05:00Z",
-      "commits_12mo": 65,
-      "homepage": "",
       "pinned": false
     },
     {
@@ -121,6 +121,19 @@
       "pages_url": "https://jdlee77.github.io/calendar/",
       "pinned": false,
       "blurb": "Year-at-a-glance calendar to fill in, shade and print at any size, with Outlook import and export."
+    },
+    {
+      "name": "zetron",
+      "url": "https://github.com/jdlee77/zetron",
+      "description": "",
+      "topics": [],
+      "language": "TypeScript",
+      "stars": 0,
+      "pushed_at": "2026-12-09T20:27:10Z",
+      "commits_12mo": 8,
+      "homepage": "https://jdlee77.github.io/zetron/",
+      "pages_url": "https://jdlee77.github.io/zetron/",
+      "pinned": false
     },
     {
       "name": "driveviewer",
@@ -213,8 +226,8 @@
           "description": "Map sources for ATAK: satellite, topo, street, nautical, aeronautical and overlay maps, each tested the way ATAK loads tiles.",
           "language": "Python",
           "homepage": "https://joshuafuller.github.io/ATAK-Maps/",
-          "stars": 1383,
-          "pushed_at": "2026-12-08T05:03:13Z"
+          "stars": 1387,
+          "pushed_at": "2026-12-09T23:41:25Z"
         },
         {
           "owner": "paulmandal",
@@ -239,8 +252,8 @@
           "description": "Skills for Real Engineers. Straight from my .agents directory.",
           "language": "Shell",
           "homepage": "https://aihero.dev/skills",
-          "stars": 342846,
-          "pushed_at": "2026-12-08T09:20:06Z"
+          "stars": 343622,
+          "pushed_at": "2026-12-09T11:24:15Z"
         }
       ]
     }
