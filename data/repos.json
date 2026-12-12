@@ -13,8 +13,8 @@
     "description": "Skills for Real Engineers. Straight from my .agents directory.",
     "language": "Shell",
     "homepage": "https://aihero.dev/skills",
-    "stars": 344489,
-    "pushed_at": "2026-12-10T09:16:14Z",
+    "stars": 345086,
+    "pushed_at": "2026-12-11T13:50:02Z",
     "since": "2026-12-08T23:00:05.517Z"
   },
   "units": [
@@ -38,7 +38,7 @@
       "topics": [],
       "language": "HTML",
       "stars": 2,
-      "pushed_at": "2026-12-10T05:36:09Z",
+      "pushed_at": "2026-12-12T02:00:20Z",
       "commits_12mo": 82,
       "homepage": "",
       "pinned": false
@@ -54,6 +54,19 @@
       "commits_12mo": 69,
       "homepage": "",
       "pages_url": "https://jdlee77.github.io/scanit/",
+      "pinned": false
+    },
+    {
+      "name": "coastal-watch",
+      "url": "https://github.com/jdlee77/coastal-watch",
+      "description": "Coastal Watch Dashboard that pulls in data from NOAA and NWS stations ",
+      "topics": [],
+      "language": "HTML",
+      "stars": 0,
+      "pushed_at": "2026-12-11T21:28:31Z",
+      "commits_12mo": 33,
+      "homepage": "",
+      "pages_url": "https://jdlee77.github.io/coastal-watch/",
       "pinned": false
     },
     {
@@ -93,19 +106,6 @@
       "commits_12mo": 29,
       "homepage": "",
       "pages_url": "https://jdlee77.github.io/Voice-Auth/",
-      "pinned": false
-    },
-    {
-      "name": "coastal-watch",
-      "url": "https://github.com/jdlee77/coastal-watch",
-      "description": "Coastal Watch Dashboard that pulls in data from NOAA and NWS stations ",
-      "topics": [],
-      "language": "HTML",
-      "stars": 0,
-      "pushed_at": "2026-11-25T23:56:49Z",
-      "commits_12mo": 26,
-      "homepage": "",
-      "pages_url": "https://jdlee77.github.io/coastal-watch/",
       "pinned": false
     },
     {
@@ -226,8 +226,8 @@
           "description": "Map sources for ATAK: satellite, topo, street, nautical, aeronautical and overlay maps, each tested the way ATAK loads tiles.",
           "language": "Python",
           "homepage": "https://joshuafuller.github.io/ATAK-Maps/",
-          "stars": 1388,
-          "pushed_at": "2026-12-10T03:25:52Z"
+          "stars": 1389,
+          "pushed_at": "2026-12-11T17:14:27Z"
         },
         {
           "owner": "paulmandal",
@@ -252,8 +252,8 @@
           "description": "Skills for Real Engineers. Straight from my .agents directory.",
           "language": "Shell",
           "homepage": "https://aihero.dev/skills",
-          "stars": 344489,
-          "pushed_at": "2026-12-10T09:16:14Z"
+          "stars": 345086,
+          "pushed_at": "2026-12-11T13:50:02Z"
         }
       ]
     }
