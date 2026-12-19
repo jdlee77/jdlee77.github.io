@@ -13,8 +13,8 @@
     "description": "Skills for Real Engineers. Straight from my .agents directory.",
     "language": "Shell",
     "homepage": "https://aihero.dev/skills",
-    "stars": 351718,
-    "pushed_at": "2026-12-18T14:01:40Z",
+    "stars": 352715,
+    "pushed_at": "2026-12-19T13:36:11Z",
     "since": "2026-12-08T23:00:05.517Z"
   },
   "units": [
@@ -135,6 +135,18 @@
       "pinned": false
     },
     {
+      "name": "slfleetmanager",
+      "url": "https://github.com/jdlee77/slfleetmanager",
+      "description": "",
+      "topics": [],
+      "language": "Python",
+      "stars": 0,
+      "pushed_at": "2026-12-19T05:24:46Z",
+      "commits_12mo": 18,
+      "homepage": "",
+      "pinned": false
+    },
+    {
       "name": "calendar",
       "url": "https://github.com/jdlee77/calendar",
       "description": "",
@@ -252,8 +264,8 @@
           "description": "Map sources for ATAK: satellite, topo, street, nautical, aeronautical and overlay maps, each tested the way ATAK loads tiles.",
           "language": "Python",
           "homepage": "https://joshuafuller.github.io/ATAK-Maps/",
-          "stars": 1396,
-          "pushed_at": "2026-12-18T11:27:51Z"
+          "stars": 1397,
+          "pushed_at": "2026-12-19T05:02:29Z"
         },
         {
           "owner": "paulmandal",
@@ -278,8 +290,8 @@
           "description": "Skills for Real Engineers. Straight from my .agents directory.",
           "language": "Shell",
           "homepage": "https://aihero.dev/skills",
-          "stars": 351718,
-          "pushed_at": "2026-12-18T14:01:40Z"
+          "stars": 352715,
+          "pushed_at": "2026-12-19T13:36:11Z"
         }
       ]
     }
