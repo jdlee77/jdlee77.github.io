@@ -13,7 +13,7 @@
     "description": "Skills for Real Engineers. Straight from my .agents directory.",
     "language": "Shell",
     "homepage": "https://aihero.dev/skills",
-    "stars": 352715,
+    "stars": 353590,
     "pushed_at": "2026-12-19T13:36:11Z",
     "since": "2026-12-08T23:00:05.517Z"
   },
@@ -63,8 +63,8 @@
       "topics": [],
       "language": "TypeScript",
       "stars": 0,
-      "pushed_at": "2026-12-14T23:39:41Z",
-      "commits_12mo": 52,
+      "pushed_at": "2026-12-19T17:55:30Z",
+      "commits_12mo": 53,
       "homepage": "",
       "pages_url": "https://jdlee77.github.io/taktraining/",
       "pinned": false
@@ -122,6 +122,18 @@
       "pinned": false
     },
     {
+      "name": "slfleetmanager",
+      "url": "https://github.com/jdlee77/slfleetmanager",
+      "description": "",
+      "topics": [],
+      "language": "Python",
+      "stars": 0,
+      "pushed_at": "2026-12-19T21:02:17Z",
+      "commits_12mo": 24,
+      "homepage": "",
+      "pinned": false
+    },
+    {
       "name": "eccdiscussioncards",
       "url": "https://github.com/jdlee77/eccdiscussioncards",
       "description": "",
@@ -132,18 +144,6 @@
       "commits_12mo": 22,
       "homepage": "",
       "pages_url": "https://jdlee77.github.io/eccdiscussioncards/",
-      "pinned": false
-    },
-    {
-      "name": "slfleetmanager",
-      "url": "https://github.com/jdlee77/slfleetmanager",
-      "description": "",
-      "topics": [],
-      "language": "Python",
-      "stars": 0,
-      "pushed_at": "2026-12-19T05:24:46Z",
-      "commits_12mo": 18,
-      "homepage": "",
       "pinned": false
     },
     {
@@ -224,6 +224,31 @@
       "pinned": false
     },
     {
+      "name": "reporoam",
+      "url": "https://github.com/jdlee77/reporoam",
+      "description": "",
+      "topics": [],
+      "language": "JavaScript",
+      "stars": 0,
+      "pushed_at": "2026-12-20T06:19:02Z",
+      "commits_12mo": 4,
+      "homepage": "",
+      "pages_url": "https://jdlee77.github.io/reporoam/",
+      "pinned": false
+    },
+    {
+      "name": "tak-ui",
+      "url": "https://github.com/jdlee77/tak-ui",
+      "description": "",
+      "topics": [],
+      "language": "",
+      "stars": 0,
+      "pushed_at": "2026-12-20T02:34:28Z",
+      "commits_12mo": 3,
+      "homepage": "",
+      "pinned": false
+    },
+    {
       "name": "esf2bingo",
       "url": "https://github.com/jdlee77/esf2bingo",
       "description": "",
@@ -264,8 +289,8 @@
           "description": "Map sources for ATAK: satellite, topo, street, nautical, aeronautical and overlay maps, each tested the way ATAK loads tiles.",
           "language": "Python",
           "homepage": "https://joshuafuller.github.io/ATAK-Maps/",
-          "stars": 1397,
-          "pushed_at": "2026-12-19T05:02:29Z"
+          "stars": 1399,
+          "pushed_at": "2026-12-20T12:33:18Z"
         },
         {
           "owner": "paulmandal",
@@ -290,7 +315,7 @@
           "description": "Skills for Real Engineers. Straight from my .agents directory.",
           "language": "Shell",
           "homepage": "https://aihero.dev/skills",
-          "stars": 352715,
+          "stars": 353590,
           "pushed_at": "2026-12-19T13:36:11Z"
         }
       ]
