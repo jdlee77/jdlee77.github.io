@@ -13,7 +13,7 @@
     "description": "Skills for Real Engineers. Straight from my .agents directory.",
     "language": "Shell",
     "homepage": "https://aihero.dev/skills",
-    "stars": 357367,
+    "stars": 357882,
     "pushed_at": "2026-12-23T14:30:54Z",
     "since": "2026-12-08T23:00:05.517Z"
   },
@@ -161,6 +161,19 @@
       "pinned": false
     },
     {
+      "name": "copilot-agent-templates",
+      "url": "https://github.com/jdlee77/copilot-agent-templates",
+      "description": "",
+      "topics": [],
+      "language": "",
+      "stars": 0,
+      "pushed_at": "2026-12-25T18:35:57Z",
+      "commits_12mo": 11,
+      "homepage": "",
+      "pages_url": "https://jdlee77.github.io/copilot-agent-templates/",
+      "pinned": false
+    },
+    {
       "name": "driveviewer",
       "url": "https://github.com/jdlee77/driveviewer",
       "description": "Drive Test viewer ",
@@ -183,18 +196,6 @@
       "commits_12mo": 8,
       "homepage": "https://jdlee77.github.io/zetron/",
       "pages_url": "https://jdlee77.github.io/zetron/",
-      "pinned": false
-    },
-    {
-      "name": "copilot-agent-templates",
-      "url": "https://github.com/jdlee77/copilot-agent-templates",
-      "description": "",
-      "topics": [],
-      "language": "",
-      "stars": 0,
-      "pushed_at": "2026-12-25T04:55:43Z",
-      "commits_12mo": 7,
-      "homepage": "",
       "pinned": false
     },
     {
@@ -302,7 +303,7 @@
           "language": "Python",
           "homepage": "https://joshuafuller.github.io/ATAK-Maps/",
           "stars": 1406,
-          "pushed_at": "2026-12-25T01:51:35Z"
+          "pushed_at": "2026-12-26T05:02:47Z"
         },
         {
           "owner": "paulmandal",
@@ -327,7 +328,7 @@
           "description": "Skills for Real Engineers. Straight from my .agents directory.",
           "language": "Shell",
           "homepage": "https://aihero.dev/skills",
-          "stars": 357367,
+          "stars": 357882,
           "pushed_at": "2026-12-23T14:30:54Z"
         }
       ]
