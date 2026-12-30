@@ -13,7 +13,7 @@
     "description": "Skills for Real Engineers. Straight from my .agents directory.",
     "language": "Shell",
     "homepage": "https://aihero.dev/skills",
-    "stars": 360464,
+    "stars": 362044,
     "pushed_at": "2026-12-28T16:13:44Z",
     "since": "2026-12-08T23:00:05.517Z"
   },
@@ -315,8 +315,8 @@
           "description": "Map sources for ATAK: satellite, topo, street, nautical, aeronautical and overlay maps, each tested the way ATAK loads tiles.",
           "language": "Python",
           "homepage": "https://joshuafuller.github.io/ATAK-Maps/",
-          "stars": 1409,
-          "pushed_at": "2026-12-29T05:05:05Z"
+          "stars": 1410,
+          "pushed_at": "2026-12-30T08:25:17Z"
         },
         {
           "owner": "paulmandal",
@@ -341,7 +341,7 @@
           "description": "Skills for Real Engineers. Straight from my .agents directory.",
           "language": "Shell",
           "homepage": "https://aihero.dev/skills",
-          "stars": 360464,
+          "stars": 362044,
           "pushed_at": "2026-12-28T16:13:44Z"
         }
       ]
